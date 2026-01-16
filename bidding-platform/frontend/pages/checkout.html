@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Secure Checkout</title>
+    <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-flex">
+            <div class="logo">Mr.Bid <span style="font-size:0.8rem">Secure</span></div>
+        </div>
+    </nav>
+
+    <div class="container auth-wrapper">
+        <div class="card auth-box" style="max-width: 500px;">
+            <h2 style="margin-bottom: 1.5rem;">Checkout</h2>
+            
+            <div id="orderDetails" style="text-align: left; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <p>Loading order...</p>
+            </div>
+
+            <!-- Shipping / Delivery Details -->
+            <form id="shippingForm" style="text-align:left;">
+                <h3 style="color:#00ff88; margin-bottom:10px;">Delivery Address</h3>
+                <input type="text" id="address" placeholder="Street address" required>
+                <input type="text" id="city" placeholder="City" required>
+                <input type="text" id="postalCode" placeholder="Postal Code" required>
+                <input type="text" id="country" placeholder="Country" required>
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">Save Address & Continue</button>
+            </form>
+
+            <div id="paymentSection" style="display:none;">
+                <label style="display:block; text-align:left; margin-bottom:5px;">Payment Method</label>
+                <select id="paymentMethod">
+                    <option value="credit_card">Credit Card (**** 4242)</option>
+                    <option value="crypto">Crypto Wallet (ETH/BTC)</option>
+                    <option value="paypal">PayPal</option>
+                </select>
+                
+                <button id="payBtn" class="btn btn-primary" style="width: 100%;">Pay Now</button>
+            </div>
+            
+            <p id="message" style="margin-top: 15px;"></p>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const msg = document.getElementById('message');
+
+        // Load order (from querystring)
+        const params = new URLSearchParams(window.location.search);
+        const auctionId = params.get('auctionId');
+
+        // Create order when address is submitted
+        document.getElementById('shippingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            msg.textContent = 'Saving address...';
+            msg.style.color = 'yellow';
+
+            const shippingAddress = {
+                address: document.getElementById('address').value,
+                city: document.getElementById('city').value,
+                postalCode: document.getElementById('postalCode').value,
+                country: document.getElementById('country').value
+            };
+
+            try {
+                const res = await fetch('http://localhost:5000/api/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-auth-token': token
+                    },
+                    body: JSON.stringify({ auctionId, shippingAddress })
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    window.orderId = data._id;
+                    document.getElementById('orderDetails').innerHTML = `
+                        <p><strong>Order:</strong> ${data._id}</p>
+                        <p><strong>Amount:</strong> ${data.amount}</p>
+                        <p><strong>Status:</strong> ${data.status}</p>
+                    `;
+                    msg.textContent = 'Address saved. Choose payment method.';
+                    msg.style.color = '#00ff88';
+                    document.getElementById('paymentSection').style.display = 'block';
+                } else {
+                    msg.textContent = data.msg || 'Failed to create order';
+                    msg.style.color = 'red';
+                }
+            } catch (err) {
+                msg.textContent = 'Server Error: ' + err.message;
+                msg.style.color = 'red';
+            }
+        });
+
+        // Handle payment
+        document.getElementById('payBtn').addEventListener('click', async () => {
+            if (!window.orderId) {
+                msg.textContent = 'Order not ready';
+                msg.style.color = 'red';
+                return;
+            }
+
+            msg.textContent = 'Processing payment...';
+            msg.style.color = 'yellow';
+
+            try {
+                const res = await fetch('http://localhost:5000/api/checkout/pay', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-auth-token': token
+                    },
+                    body: JSON.stringify({ orderId: window.orderId, paymentMethod: document.getElementById('paymentMethod').value })
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    msg.textContent = 'Payment successful! You can confirm delivery once you receive the item.';
+                    msg.style.color = '#00ff88';
+                    // Suggest next step
+                    document.getElementById('orderDetails').innerHTML += `
+                        <p><a href="post-delivery.html?orderId=${window.orderId}&sellerId=${data.order ? (data.order.product || '').seller : ''}">Go to Delivery Confirmation</a></p>
+                    `;
+                } else {
+                    msg.textContent = data.msg || 'Payment failed';
+                    msg.style.color = 'red';
+                }
+            } catch (err) {
+                msg.textContent = 'Server Error: ' + err.message;
+                msg.style.color = 'red';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Mr.Bid</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <style>
+        .otp-section {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .otp-section.show {
+            display: block;
+        }
+
+        .otp-input-group {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            align-items: center;
+        }
+
+        .otp-input-group label {
+            min-width: 120px;
+            color: var(--text-muted);
+        }
+
+        .otp-inputs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .otp-input {
+            width: 45px;
+            height: 45px;
+            text-align: center;
+            font-size: 18px;
+            border: 2px solid #00ff88;
+            border-radius: 4px;
+            background: rgba(0, 255, 136, 0.1);
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .otp-input:focus {
+            outline: none;
+            background: rgba(0, 255, 136, 0.2);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        .timer {
+            color: #00ff88;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .resend-btn {
+            background: none;
+            border: none;
+            color: #00ff88;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 14px;
+        }
+
+        .resend-btn:disabled {
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            max-width: 400px;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 4px;
+            color: var(--text-muted);
+            background: rgba(0, 255, 136, 0.1);
+            margin: 0 5px;
+        }
+
+        .step.active {
+            background: rgba(0, 255, 136, 0.3);
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.show {
+            display: block;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-back {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            border: 1px solid var(--text-muted);
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-flex">
+            <div class="logo">Mr.Bid</div>
+            <div class="nav-links">
+                <a href="/login">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container auth-wrapper">
+        <div class="card auth-box">
+            <h2 class="auth-title">Create Access</h2>
+
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step active" id="step1-indicator">Step 1: Register</div>
+                <div class="step" id="step2-indicator">Step 2: Verify OTP</div>
+            </div>
+
+            <!-- ===== STEP 1: REGISTRATION FORM ===== -->
+            <form id="registerForm" class="form-section show">
+                <input type="text" id="username" placeholder="Username" required>
+                <input type="email" id="email" placeholder="Email Address" required>
+                <input type="tel" id="phone" placeholder="Mobile Number (e.g., +1234567890)" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 20px;">Request OTP</button>
+            </form>
+
+            <div id="msg" style="margin-top: 15px; font-weight: bold;"></div>
+
+            <!-- ===== STEP 2: OTP VERIFICATION ===== -->
+            <div id="otpForm" class="form-section">
+                <p style="color: var(--text-muted); margin-bottom: 20px;">
+                    Enter the OTP sent to your email and phone
+                </p>
+
+                <!-- Email OTP -->
+                <div class="otp-input-group">
+                    <label>Email OTP:</label>
+                    <div class="otp-inputs" id="emailOtpGroup">
+                        <input type="text" maxlength="1" class="otp-input email-otp" required>
+                        <input type="text" maxlength="1" class="otp-input email-otp" required>
+                        <input type="text" maxlength="1" class="otp-input email-otp" required>
+                        <input type="text" maxlength="1" class="otp-input email-otp" required>
+                        <input type="text" maxlength="1" class="otp-input email-otp" required>
+                        <input type="text" maxlength="1" class="otp-input email-otp" required>
+                    </div>
+                </div>
+
+                <!-- Phone OTP -->
+                <div class="otp-input-group">
+                    <label>Phone OTP:</label>
+                    <div class="otp-inputs" id="phoneOtpGroup">
+                        <input type="text" maxlength="1" class="otp-input phone-otp" required>
+                        <input type="text" maxlength="1" class="otp-input phone-otp" required>
+                        <input type="text" maxlength="1" class="otp-input phone-otp" required>
+                        <input type="text" maxlength="1" class="otp-input phone-otp" required>
+                        <input type="text" maxlength="1" class="otp-input phone-otp" required>
+                        <input type="text" maxlength="1" class="otp-input phone-otp" required>
+                    </div>
+                </div>
+
+                <!-- Timer & Resend -->
+                <div style="text-align: center; margin: 20px 0; color: var(--text-muted);">
+                    <span id="timer" class="timer">02:00</span>
+                    <button type="button" class="resend-btn" id="resendBtn" disabled>Resend OTP</button>
+                </div>
+
+                <!-- Verify Button -->
+                <div class="btn-group">
+                    <button type="button" class="btn btn-back" id="backBtn">Back</button>
+                    <button type="button" class="btn btn-primary" id="verifyBtn" style="flex: 2;">Verify OTP & Create Account</button>
+                </div>
+            </div>
+
+            <a href="/login" style="display:block; margin-top:15px; color:var(--text-muted)">Already have an account? Login</a>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let registrationData = {};
+        let otpTimerInterval;
+        let otpTimeLeft = 120; // 2 minutes
+
+        // Step 1: Handle Registration Form Submission
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const msgDiv = document.getElementById('msg');
+
+            // Validate passwords match
+            if (password !== confirmPassword) {
+                msgDiv.innerHTML = '<span style="color:red">❌ Passwords do not match!</span>';
+                return;
+            }
+
+            msgDiv.innerText = "Requesting OTP...";
+            msgDiv.style.color = "yellow";
+
+            try {
+                const res = await fetch('http://localhost:5000/api/auth/register/request-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, phone, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    // Store data for OTP verification
+                    registrationData = { email, phone, username, password };
+
+                    msgDiv.innerHTML = '<span style="color:#00ffa3">✅ OTP sent to email and phone!</span>';
+
+                    // Switch to OTP form
+                    setTimeout(() => {
+                        showOTPForm();
+                        startOTPTimer();
+                        msgDiv.innerHTML = '';
+                    }, 1500);
+                } else {
+                    msgDiv.innerHTML = `<span style="color:red">❌ Error: ${data.msg || 'Failed to request OTP'}</span>`;
+                }
+            } catch (err) {
+                console.error(err);
+                msgDiv.innerHTML = '<span style="color:red">❌ Server Error: ' + err.message + '</span>';
+            }
+        });
+
+        // Step 2: Handle OTP Verification
+        document.getElementById('verifyBtn').addEventListener('click', async () => {
+            const emailOTP = Array.from(document.querySelectorAll('.email-otp'))
+                .map(input => input.value)
+                .join('');
+            
+            const phoneOTP = Array.from(document.querySelectorAll('.phone-otp'))
+                .map(input => input.value)
+                .join('');
+
+            if (emailOTP.length !== 6 || phoneOTP.length !== 6) {
+                document.getElementById('msg').innerHTML = '<span style="color:red">❌ Please enter all 6 digits for both OTPs</span>';
+                return;
+            }
+
+            const msgDiv = document.getElementById('msg');
+            msgDiv.innerText = "Verifying OTP...";
+            msgDiv.style.color = "yellow";
+
+            try {
+                const res = await fetch('http://localhost:5000/api/auth/register/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: registrationData.email,
+                        emailOTP: emailOTP,
+                        phoneOTP: phoneOTP
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    msgDiv.innerHTML = '<span style="color:#00ffa3">✅ Account Created Successfully! Redirecting to Login...</span>';
+                    localStorage.setItem('token', data.token);
+                    setTimeout(() => window.location.href = 'home.html', 2000);
+                } else {
+                    msgDiv.innerHTML = `<span style="color:red">❌ Error: ${data.msg || 'Verification Failed'}</span>`;
+                }
+            } catch (err) {
+                console.error(err);
+                msgDiv.innerHTML = '<span style="color:red">❌ Server Error: ' + err.message + '</span>';
+            }
+        });
+
+        // Back Button
+        document.getElementById('backBtn').addEventListener('click', () => {
+            clearInterval(otpTimerInterval);
+            showRegistrationForm();
+            document.getElementById('msg').innerHTML = '';
+        });
+
+        // OTP Input Auto-advance
+        document.querySelectorAll('.otp-input').forEach((input, index) => {
+            input.addEventListener('keyup', (e) => {
+                if (e.key === 'Backspace' && index > 0) {
+                    document.querySelectorAll('.otp-input')[index - 1].focus();
+                } else if (input.value && index < 5) {
+                    document.querySelectorAll('.otp-input')[index + 1].focus();
+                }
+            });
+
+            input.addEventListener('input', (e) => {
+                e.target.value = e.target.value.replace(/[^0-9]/g, '');
+                if (e.target.value && index < 5) {
+                    document.querySelectorAll('.otp-input')[index + 1].focus();
+                }
+            });
+        });
+
+        // Resend OTP
+        document.getElementById('resendBtn').addEventListener('click', async () => {
+            // Request OTP again
+            document.getElementById('msg').innerText = "Resending OTP...";
+            document.getElementById('msg').style.color = "yellow";
+
+            try {
+                const res = await fetch('http://localhost:5000/api/auth/register/request-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: registrationData.email,
+                        phone: registrationData.phone,
+                        username: registrationData.username,
+                        password: registrationData.password
+                    })
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    document.getElementById('msg').innerHTML = '<span style="color:#00ffa3">✅ OTP resent!</span>';
+                    resetOTPInputs();
+                    otpTimeLeft = 120;
+                    startOTPTimer();
+                } else {
+                    document.getElementById('msg').innerHTML = '<span style="color:red">❌ Failed to resend OTP</span>';
+                }
+            } catch (err) {
+                document.getElementById('msg').innerHTML = '<span style="color:red">❌ Server Error</span>';
+            }
+        });
+
+        // UI Functions
+        function showOTPForm() {
+            document.getElementById('registerForm').classList.remove('show');
+            document.getElementById('otpForm').classList.add('show');
+            document.getElementById('step1-indicator').classList.remove('active');
+            document.getElementById('step2-indicator').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function showRegistrationForm() {
+            document.getElementById('registerForm').classList.add('show');
+            document.getElementById('otpForm').classList.remove('show');
+            document.getElementById('step1-indicator').classList.add('active');
+            document.getElementById('step2-indicator').classList.remove('active');
+        }
+
+        function startOTPTimer() {
+            otpTimeLeft = 120;
+            document.getElementById('resendBtn').disabled = true;
+            
+            otpTimerInterval = setInterval(() => {
+                otpTimeLeft--;
+                const minutes = Math.floor(otpTimeLeft / 60);
+                const seconds = otpTimeLeft % 60;
+                document.getElementById('timer').innerText = 
+                    `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+                if (otpTimeLeft <= 0) {
+                    clearInterval(otpTimerInterval);
+                    document.getElementById('resendBtn').disabled = false;
+                    document.getElementById('timer').innerText = 'Expired';
+                }
+            }, 1000);
+        }
+
+        function resetOTPInputs() {
+            document.querySelectorAll('.otp-input').forEach(input => input.value = '');
+            document.querySelector('.otp-input').focus();
+        }
+    </script>
+</body>
+</html>

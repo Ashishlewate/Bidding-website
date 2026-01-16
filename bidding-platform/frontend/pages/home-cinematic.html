@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr.Bid - Live Auction Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0f1e;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #2a2a4e;
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+            gap: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            color: #00ff88;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #e0e0e0;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover {
+            color: #00ff88;
+        }
+
+        .btn-login {
+            padding: 0.7rem 1.5rem;
+            background: #00ff88;
+            color: #0f0f1e;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-login:hover {
+            background: #00dd77;
+            transform: translateY(-2px);
+        }
+
+        .btn-seller {
+            padding: 0.7rem 1.5rem;
+            background: transparent;
+            color: #7000ff;
+            border: 2px solid #7000ff;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-seller:hover {
+            background: #7000ff;
+            color: white;
+        }
+
+        /* ===== HERO SECTION WITH VIDEO ===== */
+        .hero {
+            position: relative;
+            height: 100vh;
+            margin-top: 70px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(15, 15, 30, 0.7), rgba(0, 255, 136, 0.1));
+            z-index: 2;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            color: white;
+            max-width: 600px;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #00ff88, #7000ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            letter-spacing: 2px;
+            line-height: 1.2;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            padding: 1rem 2.5rem;
+            background: #00ff88;
+            color: #0f0f1e;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #00dd77;
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            padding: 1rem 2.5rem;
+            background: transparent;
+            color: #00ff88;
+            border: 2px solid #00ff88;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #00ff88;
+            color: #0f0f1e;
+        }
+
+        /* ===== FEATURED AUCTIONS ===== */
+        .featured-section {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 2rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            color: #00ff88;
+            margin-bottom: 2rem;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .auctions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .auction-card {
+            background: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid #2a2a4e;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .auction-card:hover {
+            border-color: #00ff88;
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 255, 136, 0.2);
+        }
+
+        .auction-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #1a1a2e, #2a2a4e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .auction-content {
+            padding: 1.5rem;
+        }
+
+        .auction-title {
+            font-size: 1.1rem;
+            color: #e0e0e0;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .auction-price {
+            font-size: 1.5rem;
+            color: #00ff88;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .auction-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .countdown {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .bid-button {
+            width: 100%;
+            padding: 0.8rem;
+            background: #7000ff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .bid-button:hover {
+            background: #5a00d4;
+        }
+
+        /* ===== STATS SECTION ===== */
+        .stats-section {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(112, 0, 255, 0.1));
+            padding: 3rem 2rem;
+            margin: 3rem 0;
+            border-top: 1px solid #2a2a4e;
+            border-bottom: 1px solid #2a2a4e;
+        }
+
+        .stats-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            font-size: 2.5rem;
+            color: #00ff88;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-item p {
+            color: #888;
+            font-size: 0.95rem;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: #1a1a2e;
+            border-top: 1px solid #2a2a4e;
+            padding: 2rem;
+            text-align: center;
+            color: #666;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                padding: 1rem;
+                gap: 1rem;
+            }
+
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            .hero-content p {
+                font-size: 1rem;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .auctions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🚀 Mr.Bid</div>
+            <div class="nav-links">
+                <a href="#auctions">Live Auctions</a>
+                <a href="#about">About</a>
+                <button class="btn-seller" onclick="window.location.href='/pages/seller-dashboard.html'">
+                    <i class="fas fa-store"></i> Become Seller
+                </button>
+                <button class="btn-login" onclick="window.location.href='/login'">Login</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION WITH VIDEO -->
+    <section class="hero">
+        <video class="video-background" autoplay muted loop playsinline>
+            <source src="../assets/bg-video.mp4" type="video/mp4">
+            <source src="../assets/bg-video.webm" type="video/webm">
+            Your browser doesn't support HTML5 video.
+        </video>
+        <div class="video-overlay"></div>
+
+        <div class="hero-content">
+            <h1>Live Auction Platform</h1>
+            <p>Real-time bidding with instant escrow protection. Buy & sell anything safely.</p>
+            <div class="cta-buttons">
+                <button class="btn-primary" onclick="window.location.href='/pages/register.html'">
+                    Start Bidding
+                </button>
+                <button class="btn-secondary" onclick="document.getElementById('auctions').scrollIntoView()">
+                    View Auctions
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURED AUCTIONS -->
+    <section id="auctions" class="featured-section">
+        <h2 class="section-title">⚡ Featured Auctions</h2>
+        
+        <div class="auctions-grid">
+            <div class="auction-card" onclick="window.location.href='/pages/product.html'">
+                <div class="auction-image">📱</div>
+                <div class="auction-content">
+                    <div class="auction-title">iPhone 15 Pro Max</div>
+                    <div class="auction-price">₹65,000</div>
+                    <div class="auction-meta">
+                        <span>45 bids</span>
+                        <span class="countdown">2h 30m</span>
+                    </div>
+                    <button class="bid-button">Place Bid</button>
+                </div>
+            </div>
+
+            <div class="auction-card" onclick="window.location.href='/pages/product.html'">
+                <div class="auction-image">💻</div>
+                <div class="auction-content">
+                    <div class="auction-title">MacBook Pro 16"</div>
+                    <div class="auction-price">₹1,25,000</div>
+                    <div class="auction-meta">
+                        <span>28 bids</span>
+                        <span class="countdown">5h 15m</span>
+                    </div>
+                    <button class="bid-button">Place Bid</button>
+                </div>
+            </div>
+
+            <div class="auction-card" onclick="window.location.href='/pages/product.html'">
+                <div class="auction-image">⌚</div>
+                <div class="auction-content">
+                    <div class="auction-title">Apple Watch Ultra</div>
+                    <div class="auction-price">₹42,000</div>
+                    <div class="auction-meta">
+                        <span>12 bids</span>
+                        <span class="countdown">1h 45m</span>
+                    </div>
+                    <button class="bid-button">Place Bid</button>
+                </div>
+            </div>
+
+            <div class="auction-card" onclick="window.location.href='/pages/product.html'">
+                <div class="auction-image">🎮</div>
+                <div class="auction-content">
+                    <div class="auction-title">PlayStation 5</div>
+                    <div class="auction-price">₹55,000</div>
+                    <div class="auction-meta">
+                        <span>38 bids</span>
+                        <span class="countdown">3h 20m</span>
+                    </div>
+                    <button class="bid-button">Place Bid</button>
+                </div>
+            </div>
+
+            <div class="auction-card" onclick="window.location.href='/pages/product.html'">
+                <div class="auction-image">👜</div>
+                <div class="auction-content">
+                    <div class="auction-title">Designer Handbag</div>
+                    <div class="auction-price">₹28,000</div>
+                    <div class="auction-meta">
+                        <span>15 bids</span>
+                        <span class="countdown">4h 10m</span>
+                    </div>
+                    <button class="bid-button">Place Bid</button>
+                </div>
+            </div>
+
+            <div class="auction-card" onclick="window.location.href='/pages/product.html'">
+                <div class="auction-image">🏆</div>
+                <div class="auction-content">
+                    <div class="auction-title">Vintage Camera</div>
+                    <div class="auction-price">₹18,500</div>
+                    <div class="auction-meta">
+                        <span>22 bids</span>
+                        <span class="countdown">6h 45m</span>
+                    </div>
+                    <button class="bid-button">Place Bid</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS SECTION -->
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h3>2,847+</h3>
+                <p>Active Users</p>
+            </div>
+            <div class="stat-item">
+                <h3>546</h3>
+                <p>Live Auctions</p>
+            </div>
+            <div class="stat-item">
+                <h3>₹8.4L+</h3>
+                <p>Total GMV</p>
+            </div>
+            <div class="stat-item">
+                <h3>0.3%</h3>
+                <p>Fraud Rate</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>&copy; 2026 Mr.Bid. Trust-first live auction platform. All rights reserved.</p>
+        <p style="margin-top: 1rem; font-size: 0.85rem;">
+            🔐 Secure Transactions | ✓ Seller Verified | 🛡️ Buyer Protected
+        </p>
+    </footer>
+
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        console.log('✓ Home Page Loaded with Video Background');
+    </script>
+</body>
+</html>

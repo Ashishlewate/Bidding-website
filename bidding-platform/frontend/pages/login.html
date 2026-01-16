@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Mr.Bid</title>
+    <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-flex">
+            <div class="logo">Mr.Bid</div>
+            <div class="nav-links">
+                <a href="register.html">Register</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container auth-wrapper">
+        <div class="card auth-box">
+            <h2 class="auth-title">Welcome Back</h2>
+            <form id="loginForm">
+                <input type="email" id="email" placeholder="Email Address" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login to Dashboard</button>
+            </form>
+            
+            <div id="msg" style="margin-top: 15px; font-weight: bold;"></div>
+            
+            <a href="forgot-password.html" style="display:block; margin-top:10px; color:#00ff88; font-size: 14px;">Forgot Password?</a>
+            <a href="register.html" style="display:block; margin-top:10px; color:var(--text-muted)">New user? Create Account</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault(); // Stop page from reloading
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const msgDiv = document.getElementById('msg');
+
+            msgDiv.innerText = "Verifying...";
+            msgDiv.style.color = "yellow";
+
+            try {
+                // Connect to Backend
+                const res = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    // 1. Save the new Token
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+
+                    msgDiv.innerHTML = '<span style="color:#00ffa3">✅ Success! Redirecting...</span>';
+                    
+                    // 2. Redirect based on Role
+                    setTimeout(() => {
+                        if (data.user.role === 'seller') {
+                            window.location.href = 'seller-dashboard.html';
+                        } else {
+                            window.location.href = 'home.html';
+                        }
+                    }, 1000);
+                } else {
+                    msgDiv.innerHTML = `<span style="color:red">❌ ${data.msg || 'Login Failed'}</span>`;
+                }
+            } catch (err) {
+                console.error(err);
+                msgDiv.innerHTML = '<span style="color:red">❌ Server Offline. Run "node server.js"</span>';
+            }
+        });
+    </script>
+</body>
+</html>

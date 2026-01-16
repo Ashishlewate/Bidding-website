@@ -1,0 +1,411 @@
+/* =========================================
+   1. VARIABLES & RESET
+   ========================================= */
+:root {
+    /* Color Palette */
+    --bg-dark: #0b0e14;       /* Deepest background */
+    --bg-panel: #151a23;      /* Card background */
+    --primary: #00ffa3;       /* Neon Green (Money/Action) */
+    --primary-glow: rgba(0, 255, 163, 0.4);
+    --secondary: #7000ff;     /* Neon Purple (Accents) */
+    --text-main: #ffffff;
+    --text-muted: #94a3b8;
+    --border-color: rgba(255, 255, 255, 0.1);
+    
+    /* Spacing & Radius */
+    --radius: 12px;
+    --spacing: 1.5rem;
+    
+    /* Glassmorphism */
+    --glass-bg: rgba(21, 26, 35, 0.9); /* Slightly darker for readability */
+    --glass-border: 1px solid rgba(255, 255, 255, 0.08);
+    --backdrop: blur(12px);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+a { text-decoration: none; color: inherit; transition: 0.3s; }
+ul { list-style: none; }
+
+/* =========================================
+   2. UTILITIES & COMPONENTS
+   ========================================= */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    width: 100%;
+}
+
+/* Glass Card */
+.card {
+    background: var(--bg-panel);
+    border: var(--glass-border);
+    border-radius: var(--radius);
+    padding: var(--spacing);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(0, 255, 163, 0.15);
+    border-color: var(--primary);
+}
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    text-align: center;
+    transition: 0.3s;
+    font-size: 0.95rem;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: #000;
+    box-shadow: 0 0 15px var(--primary-glow);
+}
+
+.btn-primary:hover {
+    background: #00e692;
+    box-shadow: 0 0 25px var(--primary-glow);
+    transform: scale(1.02);
+}
+
+.btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+}
+
+.btn-secondary:hover {
+    border-color: var(--text-main);
+    background: rgba(255,255,255,0.05);
+}
+
+/* Inputs */
+input, select, textarea {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(16, 20, 24, 0.9);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-main);
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(0, 255, 163, 0.1);
+}
+
+/* Dark Dropdowns: readable options across browsers */
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-color: #101418;
+    color: var(--text-main);
+}
+
+select option, optgroup {
+    background-color: #0f1620;
+    color: #e8f8f2;
+}
+
+select option:hover,
+select option:checked {
+    background-color: #17323f;
+    color: #ffffff;
+}
+
+/* Windows/Edge dropdown arrow tweak */
+select::-ms-expand { display: none; }
+
+/* Navbar (Basic) */
+.navbar {
+    background: var(--glass-bg);
+    backdrop-filter: var(--backdrop);
+    border-bottom: var(--glass-border);
+    padding: 10px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav-links a {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.nav-links a:hover {
+    color: var(--primary);
+}
+
+/* =========================================
+   3. FLIPKART-STYLE LAYOUTS (Crucial Additions)
+   ========================================= */
+
+/* Top Header (Logo + Search + Actions) */
+.fk-header {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.search-bar-container {
+    flex-grow: 1;
+    position: relative;
+    max-width: 600px;
+}
+
+.fk-search-input {
+    width: 100%;
+    padding: 10px 40px 10px 15px;
+    border-radius: 4px;
+    border: none;
+    background: #fff;
+    color: #333;
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+.fk-search-input:focus {
+    box-shadow: 0 0 10px rgba(0, 255, 163, 0.3);
+}
+
+/* Category Strip */
+.category-strip {
+    background: var(--bg-panel);
+    border-bottom: var(--glass-border);
+    padding: 15px 0;
+    margin-bottom: 25px;
+    overflow-x: auto;
+}
+
+.category-flex {
+    display: flex;
+    justify-content: space-evenly;
+    min-width: 600px;
+}
+
+.cat-item {
+    text-align: center;
+    cursor: pointer;
+    opacity: 0.9;
+    transition: 0.3s;
+}
+
+.cat-item:hover { opacity: 1; color: var(--primary); }
+
+.cat-item span {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Updated Image Icons */
+.cat-icon-img {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+    margin: 0 auto 8px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.3s;
+}
+
+.cat-icon-img img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.cat-item:hover .cat-icon-img {
+    background: var(--primary);
+    box-shadow: 0 0 15px var(--primary-glow);
+}
+
+.cat-item:hover .cat-icon-img img {
+    filter: brightness(0); /* Turn icon black on hover */
+}
+
+/* Hero Banner */
+.fk-banner {
+    width: 100%;
+    height: 320px;
+    background: #1a1a1a;
+    border-radius: var(--radius);
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.banner-img {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0.7;
+}
+
+.banner-text {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+}
+
+/* Section Headings */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+}
+
+/* Grid System */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+    padding-bottom: 4rem;
+}
+
+.product-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.price-tag {
+    color: var(--primary);
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+/* =========================================
+   4. PAGE SPECIFIC (Auth, Dashboard, Product)
+   ========================================= */
+
+/* Auth Pages */
+.auth-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+}
+
+.auth-box {
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+}
+
+.auth-title {
+    margin-bottom: 1.5rem;
+    font-size: 2rem;
+    background: linear-gradient(to right, #fff, #999);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Product Detail Split */
+.product-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 2rem;
+}
+
+.bid-box {
+    background: rgba(0, 255, 163, 0.05);
+    border: 1px solid var(--primary);
+    padding: 20px;
+    border-radius: var(--radius);
+    text-align: center;
+    margin-top: 20px;
+}
+
+.current-bid-display {
+    font-size: 2.5rem;
+    color: var(--primary);
+    font-weight: 800;
+    text-shadow: 0 0 20px rgba(0, 255, 163, 0.3);
+}
+
+/* Dashboard */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.dashboard-sidebar {
+    height: fit-content;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .product-split, .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    .fk-header {
+        flex-direction: column;
+        gap: 15px;
+    }
+    .search-bar-container {
+        width: 100%;
+    }
+}

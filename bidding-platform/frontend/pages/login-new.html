@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Mr.Bid</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/professional.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-content">
+        <a href="/home" class="navbar-logo">
+          <i class="fas fa-gavel"></i> Mr.Bid
+        </a>
+        <div style="flex: 1;"></div>
+        <a href="/home" class="btn btn-ghost btn-small">← Back to Home</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main style="
+    min-height: calc(100vh - 70px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-xl) var(--spacing-lg);
+    background: linear-gradient(135deg, var(--bg-darker) 0%, var(--bg-dark) 100%);
+  ">
+    <div class="container">
+      <div class="grid" style="align-items: center;">
+        
+        <!-- LEFT: INFO SECTION -->
+        <div class="col-6" style="padding-right: var(--spacing-xl);">
+          <h1 style="margin-bottom: var(--spacing-md); font-size: 2.5rem;">
+            Welcome Back to <span style="color: var(--primary);">Mr.Bid</span>
+          </h1>
+          <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg); font-size: 1.1rem;">
+            Sign in to access your dashboard, manage auctions, and track your bids in real-time.
+          </p>
+          
+          <!-- BENEFITS -->
+          <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+            <div style="display: flex; gap: var(--spacing-md); align-items: start;">
+              <div style="
+                width: 48px;
+                height: 48px;
+                background: rgba(0, 255, 153, 0.1);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--primary);
+                flex-shrink: 0;
+              ">
+                <i class="fas fa-bolt"></i>
+              </div>
+              <div>
+                <h4 style="margin-bottom: var(--spacing-xs);">Real-Time Bidding</h4>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">Place bids instantly and see live updates as auctions progress</p>
+              </div>
+            </div>
+            
+            <div style="display: flex; gap: var(--spacing-md); align-items: start;">
+              <div style="
+                width: 48px;
+                height: 48px;
+                background: rgba(0, 255, 153, 0.1);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--primary);
+                flex-shrink: 0;
+              ">
+                <i class="fas fa-shield-alt"></i>
+              </div>
+              <div>
+                <h4 style="margin-bottom: var(--spacing-xs);">Secure Transactions</h4>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">100% buyer protection with escrow and verified sellers</p>
+              </div>
+            </div>
+            
+            <div style="display: flex; gap: var(--spacing-md); align-items: start;">
+              <div style="
+                width: 48px;
+                height: 48px;
+                background: rgba(0, 255, 153, 0.1);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--primary);
+                flex-shrink: 0;
+              ">
+                <i class="fas fa-bell"></i>
+              </div>
+              <div>
+                <h4 style="margin-bottom: var(--spacing-xs);">Smart Notifications</h4>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">Never miss a bid with instant alerts and reminders</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: LOGIN FORM -->
+        <div class="col-6">
+          <div class="card" style="max-width: 500px; margin: 0 auto;">
+            <div style="text-align: center; margin-bottom: var(--spacing-lg);">
+              <h2 style="margin-bottom: var(--spacing-sm);">Sign In</h2>
+              <p style="color: var(--text-muted);">Enter your credentials to access your account</p>
+            </div>
+
+            <form id="loginForm">
+              <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="you@example.com" required />
+              </div>
+
+              <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter your password" required />
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+                <label style="display: flex; align-items: center; gap: var(--spacing-xs); cursor: pointer; margin-bottom: 0;">
+                  <input type="checkbox" style="width: auto; margin-bottom: 0;" />
+                  <span style="color: var(--text-secondary); font-size: 0.9rem;">Remember me</span>
+                </label>
+                <a href="/forgot-password" style="color: var(--primary); font-size: 0.9rem;">Forgot password?</a>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: var(--spacing-md);">
+                Sign In
+              </button>
+
+              <div style="text-align: center; margin-bottom: var(--spacing-md);">
+                <span style="color: var(--text-muted);">or</span>
+              </div>
+
+              <button type="button" class="btn btn-secondary" style="width: 100%; margin-bottom: var(--spacing-md);">
+                <i class="fab fa-google"></i> Continue with Google
+              </button>
+
+              <div style="text-align: center; padding-top: var(--spacing-md); border-top: 1px solid var(--border-light);">
+                <p style="color: var(--text-muted); font-size: 0.9rem;">
+                  Don't have an account? <a href="/register" style="color: var(--primary); font-weight: 600;">Sign Up</a>
+                </p>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          
+          // Redirect based on role
+          if (data.user.role === 'admin') {
+            window.location.href = '/admin-dashboard';
+          } else if (data.user.role === 'seller') {
+            window.location.href = '/seller-dashboard';
+          } else {
+            window.location.href = '/buyer-dashboard';
+          }
+        } else {
+          alert(data.message || 'Login failed');
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        alert('An error occurred. Please try again.');
+      }
+    });
+  </script>
+
+</body>
+</html>

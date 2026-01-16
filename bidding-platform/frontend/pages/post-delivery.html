@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rate Seller & Confirm Delivery</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <style>
+        .delivery-container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 30px;
+        }
+
+        .delivery-card {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .delivery-header {
+            border-bottom: 2px solid rgba(0, 255, 136, 0.3);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .delivery-header h2 {
+            color: #00ff88;
+            margin: 0 0 10px 0;
+            font-size: 28px;
+        }
+
+        .delivery-header p {
+            color: var(--text-muted);
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h3 {
+            color: #00ff88;
+            font-size: 16px;
+            margin: 0 0 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: rgba(16, 20, 24, 0.9);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #00ff88;
+            background: rgba(24, 30, 36, 0.95);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .rating-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .rating-option {
+            padding: 15px;
+            text-align: center;
+            border: 2px solid rgba(0, 255, 136, 0.2);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(0, 255, 136, 0.02);
+        }
+
+        .rating-option:hover {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .rating-option input[type="radio"] {
+            display: none;
+        }
+
+        .rating-option input[type="radio"]:checked + label {
+            color: #00ff88;
+        }
+
+        .rating-option.selected {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.15);
+        }
+
+        .rating-option label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .delivery-info {
+            background: rgba(0, 255, 136, 0.1);
+            border-left: 4px solid #00ff88;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .delivery-info p {
+            margin: 8px 0;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .delivery-info strong {
+            color: #00ff88;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #message {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            display: none;
+        }
+
+        #message.success {
+            display: block;
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid #00ff88;
+            color: #00ff88;
+        }
+
+        #message.error {
+            display: block;
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid #ff0000;
+            color: #ff6666;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-flex">
+            <div class="logo">Mr.Bid</div>
+            <div class="nav-links">
+                <a href="home.html">Home</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container delivery-container">
+        <div class="delivery-card">
+            <div class="delivery-header">
+                <h2>✅ Confirm Delivery & Rate Seller</h2>
+                <p>Please confirm the delivery and share your experience with this seller</p>
+            </div>
+
+            <div id="message"></div>
+
+            <!-- Delivery Information -->
+            <div class="delivery-info">
+                <p><strong>Order ID:</strong> <span id="orderIdDisplay">Loading...</span></p>
+                <p><strong>Seller Name:</strong> <span id="sellerNameDisplay">Loading...</span></p>
+                <p><strong>Delivery Date:</strong> <span id="deliveryDateDisplay">Loading...</span></p>
+            </div>
+
+            <form id="ratingForm">
+                <input type="hidden" id="orderId" value="">
+                <input type="hidden" id="sellerId" value="">
+
+                <!-- Delivery Address Section -->
+                <div class="form-section">
+                    <h3>📍 Delivery Details</h3>
+                    
+                    <div class="form-group">
+                        <label>Delivery Address</label>
+                        <input type="text" id="deliveryAddress" placeholder="Enter complete delivery address" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Delivery Status</label>
+                        <select id="deliveryStatus" required>
+                            <option value="">Select Status</option>
+                            <option value="delivered">Item Delivered & Received</option>
+                            <option value="partial">Partial Delivery</option>
+                            <option value="damaged">Delivered but Damaged</option>
+                            <option value="missing">Item Missing or Wrong Item</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Delivery Date</label>
+                        <input type="date" id="deliveryDate" required>
+                    </div>
+                </div>
+
+                <!-- Packaging Section -->
+                <div class="form-section">
+                    <h3>📦 Packaging Quality</h3>
+                    
+                    <div class="form-group">
+                        <label>Was the packaging safe and secure?</label>
+                        <select id="packaging" required>
+                            <option value="">Select</option>
+                            <option value="excellent">Excellent - Very Safe</option>
+                            <option value="good">Good - Adequately Packaged</option>
+                            <option value="average">Average - Acceptable</option>
+                            <option value="poor">Poor - Not Safe</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Product Quality Section -->
+                <div class="form-section">
+                    <h3>⭐ Product Quality & Condition</h3>
+                    
+                    <div class="form-group">
+                        <label>How was your experience with the product?</label>
+                        <div class="rating-options" id="ratingOptions">
+                            <div class="rating-option" onclick="selectRating(5)">
+                                <input type="radio" id="rating5" name="rating" value="5">
+                                <label for="rating5">⭐⭐⭐⭐⭐<br>Excellent</label>
+                            </div>
+                            <div class="rating-option" onclick="selectRating(4)">
+                                <input type="radio" id="rating4" name="rating" value="4">
+                                <label for="rating4">⭐⭐⭐⭐<br>Good</label>
+                            </div>
+                            <div class="rating-option" onclick="selectRating(3)">
+                                <input type="radio" id="rating3" name="rating" value="3">
+                                <label for="rating3">⭐⭐⭐<br>Average</label>
+                            </div>
+                            <div class="rating-option" onclick="selectRating(2)">
+                                <input type="radio" id="rating2" name="rating" value="2">
+                                <label for="rating2">⭐⭐<br>Poor</label>
+                            </div>
+                            <div class="rating-option" onclick="selectRating(1)">
+                                <input type="radio" id="rating1" name="rating" value="1">
+                                <label for="rating1">⭐<br>Terrible</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seller Service Section -->
+                <div class="form-section">
+                    <h3>👤 Seller Service</h3>
+                    
+                    <div class="form-group">
+                        <label>Seller Communication & Support</label>
+                        <select id="sellerService" required>
+                            <option value="">Select</option>
+                            <option value="excellent">Excellent - Very Responsive</option>
+                            <option value="good">Good - Responsive</option>
+                            <option value="average">Average - Somewhat Responsive</option>
+                            <option value="poor">Poor - Not Responsive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Comments Section -->
+                <div class="form-section">
+                    <h3>💬 Additional Comments</h3>
+                    
+                    <div class="form-group">
+                        <label>Share your experience (optional)</label>
+                        <textarea id="comments" placeholder="Tell other buyers about your experience with this seller..."></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">✓ Confirm Delivery & Submit Rating</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Set current date as default
+        document.getElementById('deliveryDate').valueAsDate = new Date();
+
+        // Handle rating selection
+        function selectRating(value) {
+            document.getElementById(`rating${value}`).checked = true;
+            document.querySelectorAll('.rating-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        // Handle form submission
+        document.getElementById('ratingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const orderId = document.getElementById('orderId').value;
+            const sellerId = document.getElementById('sellerId').value;
+            const rating = parseInt(document.querySelector('input[name="rating"]:checked')?.value || 3);
+            const token = localStorage.getItem('token');
+
+            const deliveryData = {
+                orderId,
+                sellerId,
+                rating,
+                deliveryAddress: document.getElementById('deliveryAddress').value,
+                deliveryStatus: document.getElementById('deliveryStatus').value,
+                deliveryDate: document.getElementById('deliveryDate').value,
+                packaging: document.getElementById('packaging').value,
+                sellerService: document.getElementById('sellerService').value,
+                comments: document.getElementById('comments').value
+            };
+
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = 'Submitting...';
+            messageDiv.className = '';
+
+            try {
+                // Step 1: Confirm delivery (sets order.status = delivered)
+                const confirmRes = await fetch(`http://localhost:5000/api/orders/confirm-delivery/${orderId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-auth-token': token
+                    },
+                    body: JSON.stringify(deliveryData)
+                });
+
+                const confirmData = await confirmRes.json();
+                if (!confirmRes.ok) {
+                    messageDiv.textContent = '❌ ' + (confirmData.msg || 'Failed to confirm delivery');
+                    messageDiv.className = 'error';
+                    return;
+                }
+
+                // Step 2: Submit rating (reputation update)
+                const rateRes = await fetch('http://localhost:5000/api/reputation/complete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-auth-token': token
+                    },
+                    body: JSON.stringify({ orderId, sellerId, rating })
+                });
+
+                const rateData = await rateRes.json();
+                if (rateRes.ok) {
+                    messageDiv.textContent = '✅ ' + (rateData.msg || 'Delivery confirmed and rating submitted successfully!');
+                    messageDiv.className = 'success';
+                    setTimeout(() => {
+                        window.location.href = 'home.html';
+                    }, 2000);
+                } else {
+                    messageDiv.textContent = '❌ ' + (rateData.msg || 'Failed to submit rating');
+                    messageDiv.className = 'error';
+                }
+            } catch (err) {
+                console.error(err);
+                messageDiv.textContent = '❌ Server Error: ' + err.message;
+                messageDiv.className = 'error';
+            }
+        });
+
+        // Load order details (mock data - replace with actual API call)
+        window.addEventListener('load', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderId = urlParams.get('orderId') || 'ORD-2025-001';
+            const sellerId = urlParams.get('sellerId') || 'seller123';
+
+            document.getElementById('orderId').value = orderId;
+            document.getElementById('sellerId').value = sellerId;
+            document.getElementById('orderIdDisplay').textContent = orderId;
+            document.getElementById('sellerNameDisplay').textContent = 'Seller Name';
+            document.getElementById('deliveryDateDisplay').textContent = new Date().toLocaleDateString();
+        });
+    </script>
+</body>
+</html>

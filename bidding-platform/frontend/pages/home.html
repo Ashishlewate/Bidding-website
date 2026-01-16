@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr.Bid - Republic Day Sale</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    
+    <nav class="navbar">
+        <div class="container fk-header">
+            <div class="logo">Mr.Bid <span style="font-size: 12px; color: #ffe500;">Plus</span></div>
+            
+            <div class="search-bar-container">
+                <input type="text" class="fk-search-input" placeholder="Search for products, brands and more...">
+                <i class="fas fa-search" style="position: absolute; right: 15px; top: 12px; color: #2874f0;"></i>
+            </div>
+
+            <div class="nav-links">
+                <a href="seller-dashboard.html" style="font-weight: 600;"><i class="fas fa-store"></i> Become a Seller</a>
+                <a href="/login" class="btn btn-primary" style="padding: 8px 30px; border-radius: 2px; background: white; color: #2874f0;">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="category-strip">
+        <div class="container category-flex">
+            <div class="cat-item">
+                <div class="cat-icon-img">
+                    <img src="https://cdn-icons-png.flaticon.com/512/644/644458.png" alt="Mobiles">
+                </div>
+                <span>Mobiles</span>
+            </div>
+            <div class="cat-item">
+                <div class="cat-icon-img">
+                    <img src="https://cdn-icons-png.flaticon.com/512/428/428001.png" alt="Laptops">
+                </div>
+                <span>Laptops</span>
+            </div>
+            <div class="cat-item">
+                <div class="cat-icon-img">
+                    <img src="https://cdn-icons-png.flaticon.com/512/599/599502.png" alt="Fashion">
+                </div>
+                <span>Fashion</span>
+            </div>
+            <div class="cat-item">
+                <div class="cat-icon-img">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2965/2965300.png" alt="Electronics">
+                </div>
+                <span>Electronics</span>
+            </div>
+            <div class="cat-item">
+                <div class="cat-icon-img">
+                    <img src="https://cdn-icons-png.flaticon.com/512/619/619032.png" alt="Home">
+                </div>
+                <span>Home</span>
+            </div>
+            <div class="cat-item">
+                <div class="cat-icon-img">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3082/3082060.png" alt="Appliances">
+                </div>
+                <span>Appliances</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <div class="fk-banner" style="position: relative; overflow: hidden;">
+            <video class="banner-video" autoplay muted loop style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;">
+                <source src="../assets/bg-video.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <div class="banner-text" style="position: relative; z-index: 2;">
+                <h1 style="font-size: 3.5rem; text-shadow: 0 4px 15px rgba(0,0,0,0.9); font-weight: 900; letter-spacing: 2px;">BIG SAVINGS</h1>
+                <p style="font-size: 1.5rem; color: #fff; text-shadow: 0 2px 5px rgba(0,0,0,0.8); background: var(--primary); color: black; padding: 5px 15px; display: inline-block; font-weight: bold;">LIVE AUCTIONS @ $1</p>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h2 style="font-weight: 600;">Live Bidding Now</h2>
+            <a href="#" class="btn btn-secondary" style="border: none; color: var(--primary);">View All ></a>
+        </div>
+
+        <div id="product-list" class="grid">
+            <p style="text-align:center; width: 100%; color: #999;">Loading active auctions...</p>
+        </div>
+    </div>
+
+    <script>
+        async function loadProducts() {
+            try {
+                // Ensure your backend is running on port 5000!
+                const res = await fetch('http://localhost:5000/api/products');
+                const products = await res.json();
+                
+                const list = document.getElementById('product-list');
+                list.innerHTML = '';
+
+                if(products.length === 0) {
+                    list.innerHTML = '<p>No products found. Go to Seller Dashboard to add some!</p>';
+                    return;
+                }
+
+                products.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    // We also default to a dummy image if the user didn't provide a valid URL
+                    const imgUrl = product.images[0] && product.images[0].startsWith('http') 
+                                   ? product.images[0] 
+                                   : 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=80';
+
+                    card.innerHTML = `
+                        <img src="${imgUrl}" class="product-image" alt="Item">
+                        <h3 style="font-size:1rem; margin-bottom:5px; font-weight: 500;">${product.title}</h3>
+                        <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:10px;">${product.description.substring(0, 40)}...</p>
+                        <span class="price-tag" style="margin-bottom:10px; display:block;">Current Bid: $${product.startingPrice}</span>
+                        <a href="product.html?id=${product._id}" class="btn btn-primary" style="width:100%; border-radius:4px; font-size: 0.9rem;">Bid Now</a>
+                    `;
+                    list.appendChild(card);
+                });
+            } catch (err) {
+                console.error(err);
+                document.getElementById('product-list').innerHTML = '<p style="color:red">Server is offline. Run "node server.js"</p>';
+            }
+        }
+        loadProducts();
+    </script>
+</body>
+</html>

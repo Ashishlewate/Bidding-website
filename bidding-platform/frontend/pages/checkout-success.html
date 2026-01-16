@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Successful</title>
+    <style>
+        body { text-align: center; padding: 50px; font-family: sans-serif; }
+        h1 { color: #28a745; }
+        a { text-decoration: none; color: blue; }
+    </style>
+</head>
+<body>
+
+    <h1>Payment Successful!</h1>
+    <p>Thank you for your purchase.</p>
+    <p>Your order is being processed.</p>
+
+    <div style="margin-top: 30px;">
+        <p>Once you receive your item, please confirm it:</p>
+        <button onclick="goToRating()">Confirm Receipt & Rate Seller</button>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('orderId');
+
+        function goToRating() {
+            // You would need to look up the Seller ID for this order first
+            // For this demo, we just send them to the page
+            // Ideally: window.location.href = `post-delivery.html?orderId=${orderId}&sellerId=${sellerId}`;
+            window.location.href = `post-delivery.html?orderId=${orderId}`; 
+        }
+    </script>
+
+</body>
+</html>

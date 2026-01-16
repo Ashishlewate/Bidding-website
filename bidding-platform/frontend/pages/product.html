@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Auction Detail - Mr.Bid</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <style>
+        .product-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr 380px;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        /* Gallery Section */
+        .gallery-container {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .gallery-main {
+            flex: 1;
+            position: relative;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 500px;
+            background-color: var(--bg-panel);
+            border-radius: 12px;
+            object-fit: cover;
+            cursor: zoom-in;
+        }
+
+        .gallery-nav {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .thumb {
+            width: 80px;
+            height: 80px;
+            background-color: var(--bg-panel);
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            object-fit: cover;
+        }
+
+        .thumb:hover, .thumb.active {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        /* Badge */
+        .badge-highly-rated {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            z-index: 10;
+        }
+
+        .badge-highly-rated::before {
+            content: "⭐";
+        }
+
+        /* Bid Section */
+        .bid-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .bid-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-box {
+            background: var(--bg-panel);
+            padding: 1.2rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .time-remaining {
+            background: rgba(255, 107, 107, 0.1);
+            border-left: 3px solid #ff6b6b;
+            padding: 1rem;
+            border-radius: 8px;
+            color: #ff9999;
+            font-size: 0.9rem;
+        }
+
+        /* Bid Input */
+        .bid-input-group {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .bid-input-group input {
+            flex: 1;
+            padding: 12px 16px;
+            background: var(--bg-panel);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .bid-input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-increase-bid {
+            flex: 1;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 8px;
+            color: #000;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-increase-bid:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 255, 163, 0.3);
+        }
+
+        .btn-increase-bid:active {
+            transform: translateY(0);
+        }
+
+        /* Chat Section */
+        .live-chat-container {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+            position: relative;
+        }
+
+        .chat-header {
+            padding: 1.2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-online-indicator {
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            padding: 0.8rem 1rem;
+            background: rgba(0, 255, 163, 0.1);
+            border-left: 3px solid var(--primary);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .message.other {
+            background: rgba(112, 0, 255, 0.1);
+            border-left-color: var(--secondary);
+        }
+
+        .message-user {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .message-text {
+            margin-top: 0.3rem;
+            color: var(--text-main);
+        }
+
+        .chat-input-area {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(0, 255, 163, 0.05);
+            border: 1px solid rgba(0, 255, 163, 0.2);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            resize: none;
+            max-height: 80px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .product-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+            .live-chat-container {
+                grid-column: 1 / -1;
+                height: 300px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .product-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-flex">
+            <div class="logo">Mr.Bid</div>
+            <div class="nav-links">
+                <a href="home.html">← Back to Auction House</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="loading" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+            Loading auction details...
+        </div>
+        
+        <div id="content" style="display:none;">
+            <!-- Product Details + Gallery + Chat Grid -->
+            <div class="product-layout">
+                <!-- Left: Gallery -->
+                <div class="gallery-container">
+                    <div class="gallery-main">
+                        <div style="position: relative;">
+                            <img id="mainImage" class="main-image" src="" alt="Product">
+                            <div class="badge-highly-rated"></div>
+                        </div>
+                        <div class="gallery-nav">
+                            <img id="thumb1" class="thumb active" src="" alt="View 1">
+                            <img id="thumb2" class="thumb" src="" alt="View 2">
+                            <img id="thumb3" class="thumb" src="" alt="View 3">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center: Bid Information -->
+                <div>
+                    <h1 id="title" style="font-size: 2.2rem; margin-bottom: 0.8rem;">Product Title</h1>
+                    <p id="category" style="color: var(--primary); font-size: 0.95rem; margin-bottom: 1rem;">Category</p>
+                    <p id="desc" style="color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.6;">Product description goes here...</p>
+
+                    <!-- Bid Stats -->
+                    <div class="bid-stats">
+                        <div class="stat-box">
+                            <div class="stat-label">Current Bid</div>
+                            <div id="currentBid" class="stat-value">$0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Total Bids</div>
+                            <div id="bidCount" class="stat-value">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Time Remaining -->
+                    <div class="time-remaining">
+                        <strong>⏱️ Time Remaining:</strong>
+                        <div id="timeRemaining" style="margin-top: 0.5rem; font-size: 1.1rem; color: var(--primary);">
+                            Calculating...
+                        </div>
+                    </div>
+
+                    <!-- Bid Input Section -->
+                    <div class="bid-section" style="margin-top: 2rem;">
+                        <div>
+                            <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.8rem;">
+                                Your Bid Amount ($)
+                            </label>
+                            <div class="bid-input-group">
+                                <input type="number" id="bidAmount" placeholder="Enter amount" min="0" step="0.01">
+                                <button onclick="placeBid()" class="btn-increase-bid">Increase Bid</button>
+                            </div>
+                        </div>
+                        <div id="bidMessage" style="padding: 0.8rem; border-radius: 6px; display: none;"></div>
+                    </div>
+                </div>
+
+                <!-- Right: Live Chat -->
+                <div class="live-chat-container">
+                    <div class="chat-header">
+                        <div class="chat-title">
+                            <span class="chat-online-indicator"></span>
+                            Live Chat
+                        </div>
+                    </div>
+                    <div class="chat-messages" id="chatMessages">
+                        <!-- Messages will be populated here -->
+                    </div>
+                    <div class="chat-input-area">
+                        <textarea class="chat-input" id="chatInput" placeholder="Type message..." rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const productId = new URLSearchParams(window.location.search).get('id');
+        const chatMessages = document.getElementById('chatMessages');
+
+        // Fetch auction details
+        async function loadAuctionDetail() {
+            try {
+                const response = await fetch(`/api/auctions/${productId}`);
+                const auction = await response.json();
+                
+                document.getElementById('title').textContent = auction.productName;
+                document.getElementById('category').textContent = auction.category || 'General';
+                document.getElementById('desc').textContent = auction.description;
+                document.getElementById('currentBid').textContent = `$${auction.highestBid || 0}`;
+                document.getElementById('bidCount').textContent = auction.bidCount || 0;
+                
+                // Set images
+                const imageUrl = auction.image || '../assets/placeholder.jpg';
+                document.getElementById('mainImage').src = imageUrl;
+                document.getElementById('thumb1').src = imageUrl;
+                document.getElementById('thumb2').src = imageUrl;
+                document.getElementById('thumb3').src = imageUrl;
+                
+                // Update time remaining
+                updateTimer(new Date(auction.endTime));
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+            } catch (err) {
+                console.error('Error loading auction:', err);
+                document.getElementById('loading').textContent = 'Error loading auction details.';
+            }
+        }
+
+        // Timer
+        function updateTimer(endTime) {
+            setInterval(() => {
+                const now = new Date().getTime();
+                const distance = endTime - now;
+                
+                if (distance <= 0) {
+                    document.getElementById('timeRemaining').textContent = 'Auction Ended';
+                    document.getElementById('bidAmount').disabled = true;
+                    document.querySelector('.btn-increase-bid').disabled = true;
+                    return;
+                }
+                
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                const timeStr = days > 0 
+                    ? `${days}d ${hours}h ${minutes}m` 
+                    : `${hours}h ${minutes}m ${seconds}s`;
+                
+                document.getElementById('timeRemaining').textContent = timeStr;
+            }, 1000);
+        }
+
+        // Place Bid
+        async function placeBid() {
+            const bidAmount = parseFloat(document.getElementById('bidAmount').value);
+            const msgDiv = document.getElementById('bidMessage');
+            
+            if (!bidAmount || bidAmount <= 0) {
+                msgDiv.style.display = 'block';
+                msgDiv.style.background = 'rgba(255, 107, 107, 0.1)';
+                msgDiv.style.color = '#ff9999';
+                msgDiv.textContent = '❌ Enter a valid bid amount';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/bids`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ auctionId: productId, amount: bidAmount })
+                });
+                
+                const result = await response.json();
+                
+                msgDiv.style.display = 'block';
+                if (response.ok) {
+                    msgDiv.style.background = 'rgba(0, 255, 163, 0.1)';
+                    msgDiv.style.color = var(--primary);
+                    msgDiv.textContent = '✅ Bid placed successfully!';
+                    document.getElementById('bidAmount').value = '';
+                    loadAuctionDetail();
+                } else {
+                    msgDiv.style.background = 'rgba(255, 107, 107, 0.1)';
+                    msgDiv.style.color = '#ff9999';
+                    msgDiv.textContent = `❌ ${result.message || 'Error placing bid'}`;
+                }
+            } catch (err) {
+                msgDiv.style.display = 'block';
+                msgDiv.style.background = 'rgba(255, 107, 107, 0.1)';
+                msgDiv.style.color = '#ff9999';
+                msgDiv.textContent = '❌ Error placing bid';
+            }
+        }
+
+        // Thumbnail switching
+        document.getElementById('thumb1').onclick = () => switchThumb(1);
+        document.getElementById('thumb2').onclick = () => switchThumb(2);
+        document.getElementById('thumb3').onclick = () => switchThumb(3);
+
+        function switchThumb(num) {
+            document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+            document.getElementById(`thumb${num}`).classList.add('active');
+        }
+
+        // Live Chat
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add message to chat
+            const msgEl = document.createElement('div');
+            msgEl.className = 'message';
+            msgEl.innerHTML = `<div class="message-user">You</div><div class="message-text">${message}</div>`;
+            chatMessages.appendChild(msgEl);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            input.value = '';
+            
+            // Simulate other bidders responding
+            setTimeout(() => {
+                const responses = [
+                    'Great product! 💯',
+                    'How fast is shipping?',
+                    'I\'m watching this too!',
+                    'Price looks good 👍'
+                ];
+                const randomReply = responses[Math.floor(Math.random() * responses.length)];
+                const replyEl = document.createElement('div');
+                replyEl.className = 'message other';
+                replyEl.innerHTML = `<div class="message-user">Bidder #${Math.floor(Math.random()*9999)}</div><div class="message-text">${randomReply}</div>`;
+                chatMessages.appendChild(replyEl);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 800);
+        }
+
+        // Load auction on page load
+        loadAuctionDetail();
+    </script>
+</body>
+</html>

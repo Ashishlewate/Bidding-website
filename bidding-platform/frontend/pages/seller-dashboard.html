@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Dashboard - CyberBid</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <style>
+        .seller-layout {
+            /* display: grid; REMOVED to fix layout glitch */
+            gap: 0;
+            min-height: 100vh;
+        }
+
+        .seller-sidebar {
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            padding: 1.5rem 0;
+            position: fixed;
+            width: 280px;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .seller-content {
+            margin-left: 280px;
+            padding: 2rem;
+        }
+
+        .seller-profile {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .seller-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .seller-name {
+            color: var(--text-main);
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .seller-status {
+            color: var(--primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .sidebar-section {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-section-title {
+            padding: 0 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-link {
+            padding: 0.9rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: rgba(0, 255, 163, 0.1);
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card-stat {
+            background: linear-gradient(135deg, rgba(0, 255, 163, 0.08), rgba(112, 0, 255, 0.08));
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-stat::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, var(--primary), transparent);
+            opacity: 0.05;
+        }
+
+        .card-stat-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-stat-value {
+            font-size: 1.8rem;
+            color: var(--text-main);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-stat-trend {
+            font-size: 0.8rem;
+            color: #4ade80;
+        }
+
+        .card-stat-trend.negative {
+            color: #ef4444;
+        }
+
+        .auctions-container {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .auctions-header {
+            background: rgba(0, 255, 163, 0.05);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .auctions-header h3 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .create-auction-btn {
+            padding: 0.8rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+
+        .create-auction-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 255, 163, 0.3);
+        }
+
+        .auction-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: grid;
+            grid-template-columns: 100px 1fr 150px;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .auction-item:last-child {
+            border-bottom: none;
+        }
+
+        .auction-image {
+            width: 100px;
+            height: 100px;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .auction-details h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-main);
+        }
+
+        .auction-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .auction-stats {
+            text-align: right;
+        }
+
+        .auction-stat-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .auction-stat-label {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .auction-stat-value {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: rgba(0, 255, 163, 0.15);
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        .badge.live {
+            background: rgba(76, 222, 128, 0.2);
+            color: #4cdea0;
+            animation: pulse 2s infinite;
+        }
+
+        .badge.ending {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+    <div class="seller-layout">
+        <!-- Sidebar -->
+        <nav class="seller-sidebar">
+            <div class="seller-profile">
+                <div class="seller-avatar">👤</div>
+                <div class="seller-name">Raj Patel</div>
+                <div class="seller-status">✓ Verified Seller</div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Dashboard</div>
+                <div class="sidebar-link active" onclick="switchTab('overview')">📊 Overview</div>
+                <div class="sidebar-link" onclick="switchTab('auctions')">🎯 My Auctions</div>
+                <div class="sidebar-link" onclick="switchTab('earnings')">💰 Earnings</div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Management</div>
+                <div class="sidebar-link" onclick="switchTab('create')">➕ Create Auction</div>
+                <div class="sidebar-link" onclick="switchTab('orders')">📦 Orders</div>
+                <div class="sidebar-link" onclick="switchTab('messages')">💬 Messages</div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Account</div>
+                <div class="sidebar-link" onclick="switchTab('profile')">⚙️ Profile Settings</div>
+                <div class="sidebar-link" onclick="switchTab('verification')">✓ Verification</div>
+                <div class="sidebar-link" onclick="switchTab('payout')">🏦 Payout Settings</div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="seller-content">
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-content active">
+                <h1>Seller Dashboard</h1>
+                <p style="color: var(--text-muted); margin-bottom: 2rem;">Welcome back! Here's your performance snapshot</p>
+
+                <div class="card-grid">
+                    <div class="card-stat">
+                        <div class="card-stat-icon">🎯</div>
+                        <div class="card-stat-label">Active Auctions</div>
+                        <div class="card-stat-value">12</div>
+                        <div class="card-stat-trend">↑ 3 ending soon</div>
+                    </div>
+
+                    <div class="card-stat">
+                        <div class="card-stat-icon">🏆</div>
+                        <div class="card-stat-label">Won by Buyers</div>
+                        <div class="card-stat-value">847</div>
+                        <div class="card-stat-trend">+42 this month</div>
+                    </div>
+
+                    <div class="card-stat">
+                        <div class="card-stat-icon">💰</div>
+                        <div class="card-stat-label">This Month Revenue</div>
+                        <div class="card-stat-value">₹2.4L</div>
+                        <div class="card-stat-trend">↑ 23% growth</div>
+                    </div>
+
+                    <div class="card-stat">
+                        <div class="card-stat-icon">⭐</div>
+                        <div class="card-stat-label">Seller Rating</div>
+                        <div class="card-stat-value">4.9</div>
+                        <div class="card-stat-trend">Excellent (847 reviews)</div>
+                    </div>
+
+                    <div class="card-stat">
+                        <div class="card-stat-icon">📦</div>
+                        <div class="card-stat-label">Pending Delivery</div>
+                        <div class="card-stat-value">8</div>
+                        <div class="card-stat-trend">Complete by today</div>
+                    </div>
+
+                    <div class="card-stat">
+                        <div class="card-stat-icon">⏱️</div>
+                        <div class="card-stat-label">Avg Response Time</div>
+                        <div class="card-stat-value">2.3h</div>
+                        <div class="card-stat-trend">↓ Excellent</div>
+                    </div>
+                </div>
+
+                <!-- Recent Auctions -->
+                <div class="auctions-container">
+                    <div class="auctions-header">
+                        <h3>Recent Activity</h3>
+                    </div>
+
+                    <div class="auction-item">
+                        <img src="https://via.placeholder.com/100" alt="Product" class="auction-image">
+                        <div class="auction-details">
+                            <h4>Samsung Galaxy S21 Ultra</h4>
+                            <div class="auction-meta">
+                                <span><strong>Current Bid:</strong> ₹85,000</span>
+                                <span><strong>Bids:</strong> 42</span>
+                            </div>
+                            <div style="margin-top: 0.5rem;">
+                                <span class="badge live">🔴 Live - Ending in 2h 34m</span>
+                            </div>
+                        </div>
+                        <div class="auction-stats">
+                            <div class="auction-stat-item">
+                                <div class="auction-stat-label">Views</div>
+                                <div class="auction-stat-value">1.2K</div>
+                            </div>
+                            <div class="auction-stat-item">
+                                <div class="auction-stat-label">Watchers</div>
+                                <div class="auction-stat-value">67</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="auction-item">
+                        <img src="https://via.placeholder.com/100" alt="Product" class="auction-image">
+                        <div class="auction-details">
+                            <h4>Sony WH-1000XM5 Headphones</h4>
+                            <div class="auction-meta">
+                                <span><strong>Current Bid:</strong> ₹18,500</span>
+                                <span><strong>Bids:</strong> 28</span>
+                            </div>
+                            <div style="margin-top: 0.5rem;">
+                                <span class="badge ending">⏰ Ending Soon - 28m left</span>
+                            </div>
+                        </div>
+                        <div class="auction-stats">
+                            <div class="auction-stat-item">
+                                <div class="auction-stat-label">Views</div>
+                                <div class="auction-stat-value">856</div>
+                            </div>
+                            <div class="auction-stat-item">
+                                <div class="auction-stat-label">Watchers</div>
+                                <div class="auction-stat-value">42</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Auction Tab -->
+            <div id="create" class="tab-content">
+                <h1>Create New Auction</h1>
+                <div class="auctions-container">
+                    <div style="padding: 2rem;">
+                        <form>
+                            <div style="margin-bottom: 1.5rem;">
+                                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Product Name</label>
+                                <input type="text" placeholder="e.g. iPhone 14 Pro Max" style="width: 100%; padding: 0.8rem; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 8px;">
+                            </div>
+
+                            <div style="margin-bottom: 1.5rem;">
+                                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Starting Bid (₹)</label>
+                                <input type="number" placeholder="0" style="width: 100%; padding: 0.8rem; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 8px;">
+                            </div>
+
+                            <div style="margin-bottom: 1.5rem;">
+                                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Reserve Price (₹)</label>
+                                <input type="number" placeholder="Minimum acceptable price" style="width: 100%; padding: 0.8rem; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 8px;">
+                            </div>
+
+                            <div style="margin-bottom: 1.5rem;">
+                                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Duration (Days)</label>
+                                <select style="width: 100%; padding: 0.8rem; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 8px;">
+                                    <option>1 Day</option>
+                                    <option selected>3 Days</option>
+                                    <option>7 Days</option>
+                                    <option>14 Days</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="create-auction-btn">Create Auction ➔</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Earnings Tab -->
+            <div id="earnings" class="tab-content">
+                <h1>Earnings & Payouts</h1>
+                <div class="card-grid">
+                    <div class="card-stat">
+                        <div class="card-stat-icon">💵</div>
+                        <div class="card-stat-label">Total Earnings</div>
+                        <div class="card-stat-value">₹12.8L</div>
+                        <div class="card-stat-trend">All time</div>
+                    </div>
+                    <div class="card-stat">
+                        <div class="card-stat-icon">🏦</div>
+                        <div class="card-stat-label">Pending Payout</div>
+                        <div class="card-stat-value">₹1.2L</div>
+                        <div class="card-stat-trend">Available to withdraw</div>
+                    </div>
+                    <div class="card-stat">
+                        <div class="card-stat-icon">📊</div>
+                        <div class="card-stat-label">Platform Fee</div>
+                        <div class="card-stat-value">5%</div>
+                        <div class="card-stat-trend">Standard rate</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other Tabs -->
+            <div id="auctions" class="tab-content">
+                <h1>My Auctions</h1>
+                <div class="auctions-container">
+                    <div style="padding: 2rem; text-align: center; color: var(--text-muted);">📊 Auction management interface</div>
+                </div>
+            </div>
+
+            <div id="orders" class="tab-content">
+                <h1>Orders & Deliveries</h1>
+                <div class="auctions-container">
+                    <div style="padding: 2rem; text-align: center; color: var(--text-muted);">📦 Manage orders and shipping</div>
+                </div>
+            </div>
+
+            <div id="messages" class="tab-content">
+                <h1>Messages from Buyers</h1>
+                <div class="auctions-container">
+                    <div style="padding: 2rem; text-align: center; color: var(--text-muted);">💬 No new messages</div>
+                </div>
+            </div>
+
+            <div id="verification" class="tab-content">
+                <h1>Seller Verification</h1>
+                <div class="auctions-container">
+                    <div style="padding: 2rem;  color: var(--primary);">✓ You are verified!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            
+            document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+    </script>
+            </div>
+
+            <div class="card" style="margin-top: 2rem;">
+                <h2 style="margin-bottom: 1.5rem;">2. Launch Auction</h2>
+                <p style="color:#999; font-size:0.9rem; margin-bottom:10px;">Paste the ID generated above:</p>
+                <input type="text" id="aProductId" placeholder="Product ID (e.g. 64b3f...)">
+                
+                <label style="display:block; margin-bottom:5px; color:var(--text-muted)">Auction End Date</label>
+                <input type="datetime-local" id="aEndTime">
+                
+                <button onclick="createAuction()" class="btn btn-secondary" style="width:100%; margin-top:10px; border-color:var(--primary); color:var(--primary);">Start Live Auction</button>
+                <div id="aMsg" style="margin-top:15px; font-weight:bold;"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Check Login
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        // CREATE PRODUCT
+        async function createProduct() {
+            const title = document.getElementById('pTitle').value;
+            const description = document.getElementById('pDesc').value;
+            const price = document.getElementById('pPrice').value;
+            // Fallback image if empty
+            let image = document.getElementById('pImage').value;
+            if(!image) image = "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=500&q=60";
+
+            const msgDiv = document.getElementById('pMsg');
+
+            if(!title || !price) {
+                alert("Please fill in Title and Price!");
+                return;
+            }
+
+            msgDiv.innerText = "Saving to database...";
+            msgDiv.style.color = "yellow";
+
+            try {
+                const res = await fetch('http://localhost:5000/api/products', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-auth-token': token
+                    },
+                    body: JSON.stringify({
+                        title,
+                        description,
+                        startingPrice: price,
+                        images: [image]
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    msgDiv.innerHTML = `<span style="color:#00ffa3">✅ Success! ID: ${data._id}</span>`;
+                    document.getElementById('aProductId').value = data._id; // Auto-fill ID
+                } else {
+                    msgDiv.innerHTML = `<span style="color:red">❌ Error: ${data.msg}</span>`;
+                }
+            } catch (err) {
+                console.error(err);
+                msgDiv.innerHTML = '<span style="color:red">❌ Server Offline</span>';
+            }
+        }
+
+        // START AUCTION
+        async function createAuction() {
+            const product = document.getElementById('aProductId').value;
+            const endTime = document.getElementById('aEndTime').value;
+            const msgDiv = document.getElementById('aMsg');
+
+            if(!product || !endTime) {
+                alert("Please ensure Product ID and Date are filled!");
+                return;
+            }
+
+            msgDiv.innerText = "Launching...";
+
+            try {
+                const res = await fetch('http://localhost:5000/api/auctions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-auth-token': token
+                    },
+                    body: JSON.stringify({ product, endTime })
+                });
+
+                if(res.ok) {
+                    msgDiv.innerHTML = `<span style="color:#00ffa3">✅ Auction Live! Redirecting...</span>`;
+                    setTimeout(() => window.location.href = 'home.html', 1500);
+                } else {
+                    const data = await res.json();
+                    msgDiv.innerHTML = `<span style="color:red">❌ Error: ${data.msg}</span>`;
+                }
+            } catch (err) {
+                msgDiv.innerHTML = '<span style="color:red">❌ Server Error</span>';
+            }
+        }
+    </script>
+</body>
+</html>

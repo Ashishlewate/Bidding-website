@@ -1,0 +1,10 @@
+{
+  "name": "cyberbid-root",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Root launcher for CyberBid",
+  "scripts": {
+    "start": "node bidding-platform/backend/server.js",
+    "dev": "cd bidding-platform/backend && npm start"
+  }
+}

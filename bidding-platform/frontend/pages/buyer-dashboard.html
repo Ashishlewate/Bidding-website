@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard - Mr.Bid</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <style>
+        .buyer-layout {
+            /* display: grid; REMOVED to fix layout glitch */
+            gap: 0;
+            min-height: 100vh;
+        }
+
+        .buyer-sidebar {
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            padding: 1.5rem 0;
+            position: fixed;
+            width: 250px;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .buyer-content {
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .sidebar-link {
+            padding: 0.9rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: rgba(0, 255, 163, 0.1);
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(0, 255, 163, 0.08), rgba(112, 0, 255, 0.08));
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+
+        .stat-card h4 {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin: 0 0 0.8rem 0;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .bids-container {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .bid-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: grid;
+            grid-template-columns: 80px 1fr 150px;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .bid-item:last-child {
+            border-bottom: none;
+        }
+
+        .bid-image {
+            width: 80px;
+            height: 80px;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .bid-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .bid-status.winning {
+            background: rgba(76, 222, 128, 0.2);
+            color: #4cdea0;
+        }
+
+        .bid-status.losing {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+        }
+
+        .bid-status.won {
+            background: rgba(0, 255, 163, 0.15);
+            color: var(--primary);
+        }
+
+        .alert-box {
+            background: rgba(0, 255, 163, 0.1);
+            border-left: 4px solid var(--primary);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .alert-box.warning {
+            background: rgba(255, 193, 7, 0.1);
+            border-left-color: #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <div class="buyer-layout">
+        <!-- Sidebar -->
+        <nav class="buyer-sidebar">
+            <div style="padding: 1.5rem; border-bottom: 1px solid var(--border-color);">
+                <h2 style="color: var(--primary); margin: 0; font-size: 1.3rem;">Mr.Bid</h2>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0.5rem 0 0 0;">Buyer Account</p>
+            </div>
+
+            <div style="padding: 1rem 0;">
+                <div class="sidebar-link active" onclick="switchTab('overview')">📊 Overview</div>
+                <div class="sidebar-link" onclick="switchTab('bidding')">🎯 Active Bids</div>
+                <div class="sidebar-link" onclick="switchTab('watchlist')">👁️ Watchlist</div>
+                <div class="sidebar-link" onclick="switchTab('orders')">📦 My Orders</div>
+                <div class="sidebar-link" onclick="switchTab('messages')">💬 Messages</div>
+            </div>
+
+            <div style="padding: 0 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                <div class="sidebar-link" onclick="switchTab('protection')">🔒 Buyer Protection</div>
+                <div class="sidebar-link" onclick="switchTab('profile')">⚙️ Profile</div>
+                <div class="sidebar-link" onclick="switchTab('notifications')">🔔 Notifications</div>
+                <div class="sidebar-link" onclick="logout()" style="color: #ff6b6b; margin-top: 1rem;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="buyer-content">
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-content active">
+                <h1>Your Dashboard</h1>
+                <p style="color: var(--text-muted); margin-bottom: 2rem;">Track your bids, orders, and watchlist at a glance</p>
+
+                <div class="alert-box">
+                    ✅ <strong>Buyer Protection Active:</strong> All your purchases are covered by our escrow & dispute resolution system
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>Active Bids</h4>
+                        <div class="stat-value">7</div>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">2 winning, 5 losing</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h4>Watchlist Items</h4>
+                        <div class="stat-value">23</div>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">3 price alerts set</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h4>Orders</h4>
+                        <div class="stat-value">12</div>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">2 pending delivery</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h4>Savings</h4>
+                        <div class="stat-value">₹8.2K</div>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">Average discount</p>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Active Bids</h3>
+                <div class="bids-container">
+                    <div class="bid-item">
+                        <img src="https://via.placeholder.com/80" alt="Product" class="bid-image">
+                        <div>
+                            <h4 style="margin: 0 0 0.3rem 0;">Apple AirPods Pro</h4>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Current bid: ₹28,500 | Your bid: ₹29,000</p>
+                        </div>
+                        <div>
+                            <span class="bid-status winning">🏆 Winning</span>
+                            <p style="color: var(--text-muted); font-size: 0.8rem; margin: 0.5rem 0 0 0;">Ends in 1h 42m</p>
+                        </div>
+                    </div>
+
+                    <div class="bid-item">
+                        <img src="https://via.placeholder.com/80" alt="Product" class="bid-image">
+                        <div>
+                            <h4 style="margin: 0 0 0.3rem 0;">Canon EOS R6 Camera</h4>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Current bid: ₹125,000 | Your bid: ₹120,000</p>
+                        </div>
+                        <div>
+                            <span class="bid-status losing">😔 Losing</span>
+                            <p style="color: var(--text-muted); font-size: 0.8rem; margin: 0.5rem 0 0 0;">Ends in 3h 15m</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Bids Tab -->
+            <div id="bidding" class="tab-content">
+                <h1>Active Bids</h1>
+                <div class="alert-box warning">
+                    ⚠️ <strong>Outbid!</strong> Someone placed a higher bid on "Apple AirPods Pro". You have 1h 42m to increase your bid.
+                </div>
+
+                <div class="bids-container">
+                    <div style="padding: 1.5rem; border-bottom: 1px solid var(--border-color); background: rgba(0, 255, 163, 0.05);">
+                        <h4 style="margin: 0 0 0.5rem 0; color: var(--primary);">Winning (2)</h4>
+                    </div>
+                    <!-- Winning bids would populate here -->
+                </div>
+            </div>
+
+            <!-- Watchlist Tab -->
+            <div id="watchlist" class="tab-content">
+                <h1>Watchlist</h1>
+                <div class="bids-container">
+                    <div style="padding: 1.5rem; text-align: center; color: var(--text-muted);">
+                        👁️ Watch auctions to track prices and get notified
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div id="orders" class="tab-content">
+                <h1>My Orders</h1>
+                <div class="bids-container">
+                    <div class="bid-item">
+                        <img src="https://via.placeholder.com/80" alt="Product" class="bid-image">
+                        <div>
+                            <h4 style="margin: 0 0 0.3rem 0;">Samsung Galaxy S21</h4>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Won for ₹82,000 | Order #ORD12345</p>
+                        </div>
+                        <div>
+                            <span class="bid-status won">📦 In Transit</span>
+                            <p style="color: var(--text-muted); font-size: 0.8rem; margin: 0.5rem 0 0 0;">Arriving by Jan 22</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Protection Tab -->
+            <div id="protection" class="tab-content">
+                <h1>Buyer Protection Program</h1>
+                <div style="background: var(--bg-panel); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                    <div style="display: grid; gap: 1.5rem;">
+                        <div style="padding: 1rem; background: rgba(0, 255, 163, 0.1); border-left: 4px solid var(--primary); border-radius: 8px;">
+                            <h4 style="color: var(--primary); margin: 0;">🔒 Escrow Protection</h4>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.5rem 0 0 0;">Payment held securely until you confirm delivery</p>
+                        </div>
+
+                        <div style="padding: 1rem; background: rgba(0, 255, 163, 0.1); border-left: 4px solid var(--primary); border-radius: 8px;">
+                            <h4 style="color: var(--primary); margin: 0;">⚖️ Dispute Resolution</h4>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.5rem 0 0 0;">Free mediation if there's an issue with your purchase</p>
+                        </div>
+
+                        <div style="padding: 1rem; background: rgba(0, 255, 163, 0.1); border-left: 4px solid var(--primary); border-radius: 8px;">
+                            <h4 style="color: var(--primary); margin: 0;">↩️ Return Guarantee</h4>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.5rem 0 0 0;">Full refund if item not as described</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profile" class="tab-content">
+                <h1>Profile Settings</h1>
+                <div style="background: var(--bg-panel); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Email</label>
+                        <input type="email" value="buyer@example.com" style="width: 100%; padding: 0.8rem; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 8px;">
+                    </div>
+                    <button style="padding: 0.8rem 2rem; background: var(--primary); color: #000; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Save Changes</button>
+                </div>
+            </div>
+
+            <!-- Notifications Tab -->
+            <div id="notifications" class="tab-content">
+                <h1>Notification Preferences</h1>
+                <div style="background: var(--bg-panel); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--border-color);">
+                        <div>
+                            <h4 style="margin: 0; color: var(--text-main);">Outbid Alerts</h4>
+                            <p style="margin: 0.5rem 0 0 0; color: var(--text-muted);">Get notified when you're outbid</p>
+                        </div>
+                        <input type="checkbox" checked style="width: 20px; height: 20px; cursor: pointer;">
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--border-color);">
+                        <div>
+                            <h4 style="margin: 0; color: var(--text-main);">Auction Ending Soon</h4>
+                            <p style="margin: 0.5rem 0 0 0; color: var(--text-muted);">Alert when watched auction is ending</p>
+                        </div>
+                        <input type="checkbox" checked style="width: 20px; height: 20px; cursor: pointer;">
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0;">
+                        <div>
+                            <h4 style="margin: 0; color: var(--text-main);">Price Alerts</h4>
+                            <p style="margin: 0.5rem 0 0 0; color: var(--text-muted);">When items reach your target price</p>
+                        </div>
+                        <input type="checkbox" checked style="width: 20px; height: 20px; cursor: pointer;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            
+            document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/login'; // Correct path
+        }
+    </script>
+</body>
+</html>

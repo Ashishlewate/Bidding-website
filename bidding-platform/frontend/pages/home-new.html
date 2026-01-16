@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mr.Bid - Real-Time Auction Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/professional.css">
+</head>
+<body>
+  
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-content">
+        <!-- Logo -->
+        <div class="navbar-logo">
+          <i class="fas fa-gavel"></i> Mr.Bid
+        </div>
+        
+        <!-- Search Bar -->
+        <div class="navbar-search" style="
+          flex: 1;
+          max-width: 600px;
+          margin: 0 var(--spacing-lg);
+          position: relative;
+        ">
+          <input type="search" placeholder="Search auctions, categories, sellers..." style="
+            width: 100%;
+            padding: 0.65rem 3rem 0.65rem 1rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            margin-bottom: 0;
+          " />
+          <i class="fas fa-search" style="
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+          "></i>
+        </div>
+        
+        <!-- Desktop Menu -->
+        <ul class="navbar-menu">
+          <li><a href="/search">Auctions</a></li>
+          <li><a href="/categories">Categories</a></li>
+          <li><a href="/home#about">About</a></li>
+          <li><a href="/sell-quick">Sell Quick</a></li>
+        </ul>
+        
+        <!-- Actions -->
+        <div class="navbar-actions" style="position: relative;">
+          <button id="notif-btn" class="btn btn-ghost btn-small" style="position: relative;">
+            <i class="fas fa-bell"></i>
+            <span style="
+              position: absolute;
+              top: -4px;
+              right: -4px;
+              background: var(--error);
+              color: white;
+              border-radius: 50%;
+              width: 18px;
+              height: 18px;
+              font-size: 0.7rem;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            ">3</span>
+          </button>
+          
+          <!-- Notification Dropdown -->
+          <div id="notif-dropdown" style="
+              display: none;
+              position: absolute;
+              top: 100%;
+              right: 0;
+              width: 300px;
+              background: var(--bg-panel);
+              border: 1px solid var(--border-light);
+              border-radius: var(--radius-md);
+              box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+              z-index: 1000;
+              margin-top: 10px;
+          ">
+            <div style="padding: 1rem; border-bottom: 1px solid var(--border-light); font-weight: 600;">Notifications</div>
+            <div style="max-height: 300px; overflow-y: auto;">
+                <div style="padding: 1rem; border-bottom: 1px solid var(--border-light); font-size: 0.9rem;">
+                    <div style="color: var(--primary); margin-bottom: 4px;">Outbid Alert</div>
+                    <div style="color: var(--text-muted);">You were outbid on iPhone 15 Pro.</div>
+                </div>
+                <div style="padding: 1rem; border-bottom: 1px solid var(--border-light); font-size: 0.9rem;">
+                    <div style="color: var(--success); margin-bottom: 4px;">Auction Won!</div>
+                    <div style="color: var(--text-muted);">Congratulations! You won the Sony Headphones.</div>
+                </div>
+            </div>
+          </div>
+
+          <a href="/login" class="btn btn-secondary btn-small">Login</a>
+          <a href="/register" class="btn btn-primary btn-small">Register</a>
+        </div>
+        
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-menu-toggle" style="
+          display: none;
+          background: transparent;
+          border: none;
+          color: var(--text-primary);
+          font-size: 1.5rem;
+          cursor: pointer;
+          padding: 0.5rem;
+        ">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+  
+  <!-- Mobile Menu (Hidden by default) -->
+  <div class="mobile-menu" style="
+    display: none;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-light);
+    padding: var(--spacing-md);
+  ">
+    <div class="container">
+      <div style="margin-bottom: var(--spacing-md);">
+        <input type="search" placeholder="Search..." style="
+          width: 100%;
+          padding: 0.75rem;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-md);
+          color: var(--text-primary);
+          margin-bottom: 0;
+        " />
+      </div>
+      <ul style="list-style: none; margin-bottom: var(--spacing-md);">
+        <li style="margin-bottom: var(--spacing-sm);"><a href="#auctions" style="color: var(--text-secondary);">Auctions</a></li>
+        <li style="margin-bottom: var(--spacing-sm);"><a href="#categories" style="color: var(--text-secondary);">Categories</a></li>
+        <li style="margin-bottom: var(--spacing-sm);"><a href="#about" style="color: var(--text-secondary);">About</a></li>
+        <li style="margin-bottom: var(--spacing-sm);"><a href="seller-dashboard.html" style="color: var(--text-secondary);">Sell</a></li>
+      </ul>
+      <div style="display: flex; flex-direction: column; gap: var(--spacing-sm);">
+        <a href="/login" class="btn btn-secondary">Login</a>
+        <a href="register-new.html" class="btn btn-primary">Register</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO SECTION WITH VIDEO -->
+  <section class="hero-section" style="
+    position: relative;
+    padding: 6rem var(--spacing-lg);
+    text-align: center;
+    border-bottom: 1px solid var(--border-light);
+    overflow: hidden;
+    min-height: 500px;
+  ">
+    <!-- VIDEO BACKGROUND -->
+    <video autoplay muted loop style="
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      opacity: 0.3;
+    ">
+      <source src="../assets/bg-video.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    
+    <!-- OVERLAY -->
+    <div style="
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(10, 14, 26, 0.8) 0%, rgba(20, 27, 40, 0.9) 100%);
+      z-index: 1;
+    "></div>
+    
+    <!-- CONTENT -->
+    <div class="container" style="position: relative; z-index: 2;">
+      <h1 style="margin-bottom: var(--spacing-md); font-size: 3rem; text-shadow: 0 4px 15px rgba(0,0,0,0.9);">
+        The Future of <span style="color: var(--primary);">Auctions</span>
+      </h1>
+      <p style="font-size: 1.25rem; color: var(--text-secondary); margin-bottom: var(--spacing-lg); max-width: 600px; margin-left: auto; margin-right: auto; text-shadow: 0 2px 8px rgba(0,0,0,0.8);">
+        Real-time bidding with verified sellers, secure payments, and transparent pricing. Join thousands of successful bidders today.
+      </p>
+      <div style="display: flex; gap: var(--spacing-md); justify-content: center; flex-wrap: wrap;">
+        <a href="#auctions" class="btn btn-primary btn-large">Browse Auctions</a>
+        <a href="#learn" class="btn btn-secondary btn-large">Learn More</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS STRIP -->
+  <section style="
+    background: var(--bg-panel);
+    padding: var(--spacing-lg) 0;
+    border-bottom: 1px solid var(--border-light);
+  ">
+    <div class="container">
+      <div class="grid">
+        <div class="col-3" style="text-align: center;">
+          <div style="font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: var(--spacing-xs);">
+            12.5K
+          </div>
+          <div style="color: var(--text-secondary); font-size: 0.95rem;">Active Auctions</div>
+        </div>
+        <div class="col-3" style="text-align: center;">
+          <div style="font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: var(--spacing-xs);">
+            50K+
+          </div>
+          <div style="color: var(--text-secondary); font-size: 0.95rem;">Verified Users</div>
+        </div>
+        <div class="col-3" style="text-align: center;">
+          <div style="font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: var(--spacing-xs);">
+            $2.3M
+          </div>
+          <div style="color: var(--text-secondary); font-size: 0.95rem;">Monthly Turnover</div>
+        </div>
+        <div class="col-3" style="text-align: center;">
+          <div style="font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: var(--spacing-xs);">
+            99.7%
+          </div>
+          <div style="color: var(--text-secondary); font-size: 0.95rem;">Uptime SLA</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED AUCTIONS -->
+  <section id="auctions" style="padding: var(--spacing-2xl) var(--spacing-lg);">
+    <div class="container">
+      <div style="text-align: center; margin-bottom: var(--spacing-xl);">
+        <h2>Featured Auctions</h2>
+        <p style="color: var(--text-secondary); max-width: 500px; margin: var(--spacing-md) auto 0;">
+          Handpicked auctions happening right now. Bid smart, win big.
+        </p>
+      </div>
+
+      <div class="grid">
+        <!-- AUCTION CARD 1 -->
+        <div class="col-4">
+          <div class="card" style="display: flex; flex-direction: column; height: 100%;">
+            <div style="
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              height: 200px;
+              border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+              margin: -var(--spacing-md) -var(--spacing-md) var(--spacing-md) -var(--spacing-md);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              color: white;
+              font-size: 3rem;
+            ">
+              <i class="fas fa-mobile-alt"></i>
+            </div>
+            <h4>iPhone 15 Pro</h4>
+            <p style="color: var(--text-muted); margin-bottom: var(--spacing-md);">256GB • Space Black • Like New</p>
+            <div style="display: flex; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-md);">
+              <div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Current Bid</div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">$725</div>
+              </div>
+              <div style="flex: 1;"></div>
+              <div style="text-align: right;">
+                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Ends In</div>
+                <div style="font-size: 1rem; font-weight: 600;">2h 15m</div>
+              </div>
+            </div>
+            <a href="/product" class="btn btn-primary" style="width: 100%; margin-top: auto;">Place Bid</a>
+          </div>
+        </div>
+
+        <!-- AUCTION CARD 2 -->
+        <div class="col-4">
+          <div class="card" style="display: flex; flex-direction: column; height: 100%;">
+            <div style="
+              background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+              height: 200px;
+              border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+              margin: -var(--spacing-md) -var(--spacing-md) var(--spacing-md) -var(--spacing-md);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              color: white;
+              font-size: 3rem;
+            ">
+              <i class="fas fa-laptop"></i>
+            </div>
+            <h4>MacBook Air M3</h4>
+            <p style="color: var(--text-muted); margin-bottom: var(--spacing-md);">16GB • 512GB • Certified</p>
+            <div style="display: flex; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-md);">
+              <div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Current Bid</div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">$1,240</div>
+              </div>
+              <div style="flex: 1;"></div>
+              <div style="text-align: right;">
+                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Ends In</div>
+                <div style="font-size: 1rem; font-weight: 600;">4h 30m</div>
+              </div>
+            </div>
+            <a href="/product" class="btn btn-primary" style="width: 100%; margin-top: auto;">Place Bid</a>
+          </div>
+        </div>
+
+        <!-- AUCTION CARD 3 -->
+        <div class="col-4">
+          <div class="card" style="display: flex; flex-direction: column; height: 100%;">
+            <div style="
+              background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+              height: 200px;
+              border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+              margin: -var(--spacing-md) -var(--spacing-md) var(--spacing-md) -var(--spacing-md);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              color: white;
+              font-size: 3rem;
+            ">
+              <i class="fas fa-headphones"></i>
+            </div>
+            <h4>Sony WH-1000XM5</h4>
+            <p style="color: var(--text-muted); margin-bottom: var(--spacing-md);">Noise Cancelling • Black • New</p>
+            <div style="display: flex; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-md);">
+              <div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Current Bid</div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">$320</div>
+              </div>
+              <div style="flex: 1;"></div>
+              <div style="text-align: right;">
+                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Ends In</div>
+                <div style="font-size: 1rem; font-weight: 600;">45m</div>
+              </div>
+            </div>
+            <a href="/product" class="btn btn-primary" style="width: 100%; margin-top: auto;">Place Bid</a>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: var(--spacing-xl);">
+        <a href="#" class="btn btn-secondary btn-large">View All Auctions</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES SECTION -->
+  <section id="categories" style="
+    background: var(--bg-panel);
+    padding: var(--spacing-2xl) var(--spacing-lg);
+    border-top: 1px solid var(--border-light);
+  ">
+    <div class="container">
+      <div style="text-align: center; margin-bottom: var(--spacing-xl);">
+        <h2>Popular Categories</h2>
+        <p style="color: var(--text-secondary); max-width: 500px; margin: var(--spacing-md) auto 0;">
+          Browse auctions by category. Find exactly what you're looking for.
+        </p>
+      </div>
+
+      <div class="grid">
+        <div class="col-3">
+          <div class="card text-center" style="cursor: pointer;" onclick="window.location.href='/search?category=electronics'">
+            <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: var(--spacing-md);">
+              <i class="fas fa-mobile-alt"></i>
+            </div>
+            <h4>Electronics</h4>
+            <p style="color: var(--text-muted); margin-bottom: var(--spacing-md);">Phones, laptops & gadgets</p>
+            <span style="color: var(--primary); font-weight: 600;">2,847 auctions →</span>
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="card text-center" style="cursor: pointer;" onclick="window.location.href='/search?category=fashion'">
+            <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: var(--spacing-md);">
+              <i class="fas fa-shopping-bag"></i>
+            </div>
+            <h4>Fashion</h4>
+            <p style="color: var(--text-muted); margin-bottom: var(--spacing-md);">Clothing & accessories</p>
+            <span style="color: var(--primary); font-weight: 600;">1,243 auctions →</span>
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="card text-center" style="cursor: pointer;" onclick="window.location.href='/search?category=home'">
+            <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: var(--spacing-md);">
+              <i class="fas fa-home"></i>
+            </div>
+            <h4>Home & Garden</h4>
+            <p style="color: var(--text-muted); margin-bottom: var(--spacing-md);">Furniture & décor</p>
+            <span style="color: var(--primary); font-weight: 600;">945 auctions →</span>
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="card text-center" style="cursor: pointer;" onclick="window.location.href='/search?category=automotive'">
+            <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: var(--spacing-md);">
+              <i class="fas fa-car"></i>
+            </div>
+            <h4>Automotive</h4>
+            <p style="color: var(--text-muted); margin-bottom: var(--spacing-md);">Parts & accessories</p>
+            <span style="color: var(--primary); font-weight: 600;">567 auctions →</span>
+          </div>
+        </div>
+      </div>
+      <div style="text-align: center; margin-top: 2rem;">
+        <a href="/categories" class="btn btn-secondary">View All Categories</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST & SECURITY SECTION -->
+  <section id="about" style="padding: var(--spacing-2xl) var(--spacing-lg);">
+    <div class="container">
+      <div style="text-align: center; margin-bottom: var(--spacing-xl);">
+        <h2>Why Choose Mr.Bid?</h2>
+        <p style="color: var(--text-secondary); max-width: 600px; margin: var(--spacing-md) auto 0;">
+          Transparent, secure, and fair. We prioritize your safety and satisfaction in every auction.
+        </p>
+      </div>
+
+      <div class="grid">
+        <div class="col-4">
+          <div class="card">
+            <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: var(--spacing-md);">
+              <i class="fas fa-shield-alt"></i>
+            </div>
+            <h4>Secure Payments</h4>
+            <p style="color: var(--text-secondary);">
+              Industry-leading encryption and fraud detection. Your money is always protected.
+            </p>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="card">
+            <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: var(--spacing-md);">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <h4>Verified Sellers</h4>
+            <p style="color: var(--text-secondary);">
+              All sellers are verified and rated. Bid with confidence knowing who you're dealing with.
+            </p>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="card">
+            <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: var(--spacing-md);">
+              <i class="fas fa-clock"></i>
+            </div>
+            <h4>Real-Time Updates</h4>
+            <p style="color: var(--text-secondary);">
+              Live bid updates, auction timers, and instant notifications. Never miss an opportunity.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA SECTION -->
+  <section style="
+    background: linear-gradient(135deg, var(--bg-panel) 0%, rgba(0, 255, 153, 0.05) 100%);
+    padding: var(--spacing-2xl) var(--spacing-lg);
+    text-align: center;
+    border-top: 1px solid var(--border-light);
+  ">
+    <div class="container">
+      <h2 style="margin-bottom: var(--spacing-md);">Ready to Start Bidding?</h2>
+      <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg); max-width: 500px; margin-left: auto; margin-right: auto;">
+        Join thousands of successful bidders. Create your account in seconds and start winning auctions today.
+      </p>
+      <div style="display: flex; gap: var(--spacing-md); justify-content: center; flex-wrap: wrap;">
+        <a href="register-new.html" class="btn btn-primary btn-large">Create Account</a>
+        <a href="/login" class="btn btn-secondary btn-large">Sign In</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border-light);
+    padding: var(--spacing-xl) var(--spacing-lg);
+    margin-top: var(--spacing-2xl);
+  ">
+    <div class="container">
+      <div class="grid">
+        <div class="col-3">
+          <h4 style="color: var(--primary); margin-bottom: var(--spacing-md);">
+            <i class="fas fa-gavel"></i> Mr.Bid
+          </h4>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">
+            The modern auction platform. Real-time bidding, verified sellers, secure payments.
+          </p>
+        </div>
+        <div class="col-3">
+          <h5 style="margin-bottom: var(--spacing-md);">Quick Links</h5>
+          <ul style="list-style: none;">
+            <li><a href="/search" style="color: var(--text-secondary); font-size: 0.9rem;">Browse Auctions</a></li>
+            <li><a href="/sell-quick" style="color: var(--text-secondary); font-size: 0.9rem;">Sell Quick</a></li>
+            <li><a href="/how-it-works" style="color: var(--text-secondary); font-size: 0.9rem;">How It Works</a></li>
+            <li><a href="/pricing" style="color: var(--text-secondary); font-size: 0.9rem;">Pricing</a></li>
+            <li><a href="/blog" style="color: var(--text-secondary); font-size: 0.9rem;">Blog</a></li>
+          </ul>
+        </div>
+        <div class="col-3">
+          <h5 style="margin-bottom: var(--spacing-md);">Support</h5>
+          <ul style="list-style: none;">
+            <li><a href="/help" style="color: var(--text-secondary); font-size: 0.9rem;">Help Center</a></li>
+            <li><a href="/contact" style="color: var(--text-secondary); font-size: 0.9rem;">Contact Us</a></li>
+            <li><a href="/faqs" style="color: var(--text-secondary); font-size: 0.9rem;">FAQs</a></li>
+            <li><a href="/report-issue" style="color: var(--text-secondary); font-size: 0.9rem;">Report Issue</a></li>
+          </ul>
+        </div>
+        <div class="col-3">
+          <h5 style="margin-bottom: var(--spacing-md);">Legal</h5>
+          <ul style="list-style: none;">
+            <li><a href="/terms" style="color: var(--text-secondary); font-size: 0.9rem;">Terms of Service</a></li>
+            <li><a href="/privacy" style="color: var(--text-secondary); font-size: 0.9rem;">Privacy Policy</a></li>
+            <li><a href="/cookies" style="color: var(--text-secondary); font-size: 0.9rem;">Cookie Policy</a></li>
+            <li><a href="/disclaimer" style="color: var(--text-secondary); font-size: 0.9rem;">Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+      <div style="
+        border-top: 1px solid var(--border-light);
+        margin-top: var(--spacing-lg);
+        padding-top: var(--spacing-lg);
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      ">
+        <p>&copy; 2026 Mr.Bid. All rights reserved. Built for the future of auctions.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+    const mobileMenu = document.querySelector('.mobile-menu');
+    
+    if (mobileMenuToggle && mobileMenu) {
+      mobileMenuToggle.addEventListener('click', () => {
+        const isVisible = mobileMenu.style.display === 'block';
+        mobileMenu.style.display = isVisible ? 'none' : 'block';
+        mobileMenuToggle.querySelector('i').classList.toggle('fa-bars');
+        mobileMenuToggle.querySelector('i').classList.toggle('fa-times');
+      });
+    }
+
+    // Notification Toggle
+    const notifBtn = document.getElementById('notif-btn');
+    const notifDropdown = document.getElementById('notif-dropdown');
+    
+    if(notifBtn && notifDropdown) {
+        notifBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notifDropdown.style.display = notifDropdown.style.display === 'block' ? 'none' : 'block';
+        });
+
+        document.addEventListener('click', () => {
+            notifDropdown.style.display = 'none';
+        });
+
+        notifDropdown.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+    }
+  </script>
+</body>
+</html>

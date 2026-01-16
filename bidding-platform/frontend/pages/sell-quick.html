@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sell Quick - Mr.Bid</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/professional.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-content">
+        <div class="navbar-logo"><i class="fas fa-gavel"></i> Mr.Bid</div>
+        <ul class="navbar-menu">
+          <li><a href="/home">Home</a></li>
+          <li><a href="/search">Auctions</a></li>
+          <li><a href="/categories">Categories</a></li>
+        </ul>
+        <div class="navbar-actions">
+          <a href="/login" class="btn btn-secondary btn-small">Login</a>
+          <a href="/register" class="btn btn-primary btn-small">Register</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main style="padding: var(--spacing-xl) var(--spacing-lg); background: var(--bg-dark); min-height: calc(100vh - 70px);">
+    <div class="container">
+      <div class="card" style="max-width: 900px; margin: 0 auto;">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-bolt" style="color: var(--primary);"></i> Sell Quick</h3>
+          <span style="color: var(--text-muted)">Create a guest listing fast — no account required.</span>
+        </div>
+        <div class="card-body">
+          <form id="sellForm" class="grid" style="gap: var(--spacing-md)">
+            <div class="col-6">
+              <label>Title</label>
+              <input type="text" id="title" placeholder="e.g., iPhone 15 Pro" required />
+            </div>
+            <div class="col-6">
+              <label>Starting Price (₹)</label>
+              <input type="number" id="startingPrice" placeholder="e.g., 50000" min="1" required />
+            </div>
+            <div class="col-12">
+              <label>Description</label>
+              <textarea id="description" rows="4" placeholder="Condition, what's included, etc." required></textarea>
+            </div>
+            <div class="col-6">
+              <label>Category</label>
+              <input type="text" id="category" placeholder="e.g., Electronics" />
+            </div>
+            <div class="col-6">
+              <label>Image URLs (comma-separated)</label>
+              <input type="text" id="images" placeholder="https://... , https://..." />
+            </div>
+            <div class="col-12" style="display:flex; gap: var(--spacing-sm)">
+              <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Create Listing</button>
+              <button type="reset" class="btn btn-secondary">Reset</button>
+            </div>
+          </form>
+          <p id="status" style="color: var(--text-muted); margin-top: var(--spacing-md);"></p>
+          <div id="viewLink" style="margin-top: var(--spacing-md);"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById('sellForm');
+    const statusEl = document.getElementById('status');
+    const viewLinkEl = document.getElementById('viewLink');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusEl.textContent = '';
+      viewLinkEl.innerHTML = '';
+
+      const title = document.getElementById('title').value.trim();
+      const description = document.getElementById('description').value.trim();
+      const startingPrice = Number(document.getElementById('startingPrice').value);
+      const category = document.getElementById('category').value.trim();
+      const imagesCSV = document.getElementById('images').value.trim();
+      const images = imagesCSV ? imagesCSV.split(',').map(u => u.trim()).filter(Boolean) : [];
+
+      if (!title || !description || !startingPrice) {
+        statusEl.innerHTML = '<span style="color: var(--error)"><i class="fas fa-times-circle"></i> Please fill title, description, and starting price.</span>';
+        return;
+      }
+
+      try {
+        const res = await fetch('http://localhost:5000/api/products/guest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, description, startingPrice, images, category })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          statusEl.innerHTML = '<span style="color: var(--success)"><i class="fas fa-check-circle"></i> Listing created successfully!</span>';
+          const imagesParam = encodeURIComponent(images.join(','));
+          const linkHref = `/product?id=${data._id}${images.length ? `&images=${imagesParam}` : ''}`;
+          viewLinkEl.innerHTML = `<a href="${linkHref}" class="btn btn-secondary"><i class="fas fa-eye"></i> View Product</a>`;
+        } else {
+          statusEl.innerHTML = `<span style="color: var(--error)"><i class="fas fa-times-circle"></i> ${data.msg || data.message || 'Failed to create listing.'}</span>`;
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Error connecting to server';
+      }
+    });
+  </script>
+</body>
+</html>

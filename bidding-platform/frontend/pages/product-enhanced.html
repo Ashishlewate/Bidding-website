@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auction Details - Mr.Bid</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0f1e;
+            color: #e0e0e0;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #2a2a4e;
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            color: #00ff88;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            max-width: 1200px;
+            margin: 80px auto 2rem;
+            padding: 2rem;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* PRODUCT IMAGE */
+        .product-image {
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(135deg, #1a1a2e, #2a2a4e);
+            border-radius: 12px;
+            border: 2px solid #2a2a4e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6rem;
+            position: relative;
+        }
+
+        .trust-badges-container {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid #00ff88;
+            color: #00ff88;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge.gold {
+            background: rgba(255, 255, 0, 0.2);
+            border-color: #ffff00;
+            color: #ffff00;
+        }
+
+        .badge.platinum {
+            background: rgba(112, 0, 255, 0.2);
+            border-color: #7000ff;
+            color: #7000ff;
+        }
+
+        /* SELLER INFO CARD */
+        .seller-card {
+            background: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid #2a2a4e;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .seller-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .seller-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #00ff88, #7000ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .seller-info h3 {
+            color: #00ff88;
+            margin-bottom: 0.25rem;
+        }
+
+        .seller-stats {
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        /* AUCTION DETAILS */
+        .auction-details {
+            background: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid #2a2a4e;
+            padding: 2rem;
+            border-radius: 12px;
+        }
+
+        .auction-details h1 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #00ff88, #7000ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .category-tag {
+            display: inline-block;
+            background: #7000ff;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        /* PRICE SECTION */
+        .price-section {
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid #00ff88;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+        }
+
+        .current-bid {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 0.5rem;
+        }
+
+        .bid-amount {
+            font-size: 2.5rem;
+            color: #00ff88;
+            font-weight: 700;
+        }
+
+        .price-range {
+            font-size: 0.9rem;
+            color: #888;
+            margin-top: 0.5rem;
+        }
+
+        /* COUNTDOWN TIMER */
+        .timer-container {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid #ef4444;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+
+        .timer-label {
+            color: #ef4444;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .countdown {
+            font-size: 2rem;
+            color: #ef4444;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* AUCTION WAR MODE */
+        .auction-war-mode {
+            animation: pulse-red 0.5s infinite;
+            border: 3px solid #ef4444 !important;
+        }
+
+        .auction-war-mode .countdown {
+            animation: heartbeat 0.6s infinite;
+        }
+
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { box-shadow: 0 0 20px 10px rgba(239, 68, 68, 0.3); }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+        }
+
+        /* BID HISTORY SLIDER */
+        .bid-history {
+            margin: 2rem 0;
+        }
+
+        .bid-history h3 {
+            color: #00ff88;
+            margin-bottom: 1rem;
+        }
+
+        .timeline-slider {
+            width: 100%;
+            height: 8px;
+            background: #2a2a4e;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .timeline-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #7000ff);
+            border-radius: 4px;
+            width: 0%;
+        }
+
+        .bid-timeline {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .bid-moment {
+            background: #1a1a2e;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid #2a2a4e;
+        }
+
+        .bid-moment.first { border-left-color: #00ff88; }
+        .bid-moment.war { border-left-color: #ef4444; }
+        .bid-moment.last { border-left-color: #7000ff; }
+
+        .bid-moment-title {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 0.5rem;
+        }
+
+        .bid-moment-value {
+            font-size: 1.3rem;
+            color: #00ff88;
+            font-weight: 700;
+        }
+
+        .bid-moment-bidder {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        /* BID BUTTON */
+        .bid-section {
+            display: flex;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .bid-input {
+            flex: 1;
+            padding: 1rem;
+            background: #1a1a2e;
+            border: 1px solid #2a2a4e;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 1rem;
+        }
+
+        .bid-button {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #00ff88, #00dd77);
+            color: #0f0f1e;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .bid-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .bid-button:active {
+            transform: scale(0.95);
+        }
+
+        /* WIN/LOSE ANIMATIONS */
+        .win-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10000;
+            animation: win-pop 0.6s ease-out;
+        }
+
+        @keyframes win-pop {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #00ff88;
+            z-index: 9999;
+            animation: confetti-fall 3s ease-in-out;
+        }
+
+        @keyframes confetti-fall {
+            to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .auction-details h1 {
+                font-size: 1.5rem;
+            }
+
+            .bid-timeline {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🚀 Mr.Bid</div>
+            <a href="home.html" style="color: #e0e0e0; text-decoration: none;">← Back Home</a>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+        <div class="product-grid">
+            <!-- PRODUCT IMAGE -->
+            <div class="product-image" id="productImage">
+                📱
+                <div class="trust-badges-container" id="badgesContainer"></div>
+            </div>
+
+            <!-- AUCTION DETAILS -->
+            <div>
+                <div class="seller-card">
+                    <div class="seller-header">
+                        <div class="seller-avatar">🏪</div>
+                        <div class="seller-info">
+                            <h3 id="sellerName">Premium Seller</h3>
+                            <div class="seller-stats">
+                                <div>⭐ 4.8 rating (342 reviews)</div>
+                                <div>✓ Verified Seller</div>
+                                <div>🛡️ Trust Score: 95/100</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="auction-details">
+                    <div class="category-tag">📱 Electronics</div>
+                    <h1 id="productName">iPhone 15 Pro Max</h1>
+
+                    <!-- PRICE SECTION -->
+                    <div class="price-section">
+                        <div class="current-bid">Current Highest Bid</div>
+                        <div class="bid-amount" id="currentBid">₹65,000</div>
+                        <div class="price-range">Seller expects: ₹60,000 - ₹80,000</div>
+                    </div>
+
+                    <!-- COUNTDOWN TIMER -->
+                    <div class="timer-container" id="timerContainer">
+                        <div class="timer-label">⏱️ Time Remaining</div>
+                        <div class="countdown" id="countdown">02:45:30</div>
+                    </div>
+
+                    <!-- BID INPUT -->
+                    <div class="bid-section">
+                        <input type="number" class="bid-input" id="bidAmount" placeholder="Enter your bid amount" min="100" step="100">
+                        <button class="bid-button" onclick="placeBid()">
+                            <i class="fas fa-hammer"></i> PLACE BID
+                        </button>
+                    </div>
+
+                    <div style="font-size: 0.85rem; color: #888; margin-top: 1rem;">
+                        <div id="bidInfo">Minimum bid: ₹65,100 (₹100 increment required)</div>
+                        45 bids placed • Last bid 3 minutes ago • 12 active bidders
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BID HISTORY REPLAY -->
+        <div class="bid-history">
+            <h3>📊 Bid Timeline Replay</h3>
+            <div class="timeline-slider">
+                <div class="timeline-progress" id="timelineProgress"></div>
+            </div>
+
+            <div class="bid-timeline">
+                <div class="bid-moment first">
+                    <div class="bid-moment-title">First Bid</div>
+                    <div class="bid-moment-value">₹45,000</div>
+                    <div class="bid-moment-bidder">by User_2847 • 2h ago</div>
+                </div>
+
+                <div class="bid-moment war">
+                    <div class="bid-moment-title">War Moment 🔥</div>
+                    <div class="bid-moment-value">₹62,000</div>
+                    <div class="bid-moment-bidder">Last 2 minutes • 8 bids</div>
+                </div>
+
+                <div class="bid-moment last">
+                    <div class="bid-moment-title">Current Lead</div>
+                    <div class="bid-moment-value">₹65,000</div>
+                    <div class="bid-moment-bidder">by User_5123 • Just now</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCT DESCRIPTION -->
+        <div style="background: rgba(26, 26, 46, 0.8); backdrop-filter: blur(10px); border: 1px solid #2a2a4e; padding: 2rem; border-radius: 12px; margin-top: 2rem;">
+            <h3 style="color: #00ff88; margin-bottom: 1rem;">📝 Product Details</h3>
+            <p style="line-height: 1.8; color: #ccc;">
+                Brand new, sealed iPhone 15 Pro Max with 1TB storage in Space Black. Includes original box, cables, and all accessories. 
+                Phone has never been opened or activated. Comes with 1 year Apple warranty.
+            </p>
+
+            <h4 style="color: #7000ff; margin-top: 1.5rem; margin-bottom: 0.5rem;">Specifications:</h4>
+            <ul style="color: #ccc; margin-left: 2rem;">
+                <li>Display: 6.7" Super Retina XDR</li>
+                <li>Storage: 1TB</li>
+                <li>Camera: 48MP Main + 12MP Ultra Wide + 12MP Telephoto</li>
+                <li>Battery: All-day battery life</li>
+                <li>5G: Fully supported</li>
+            </ul>
+
+            <h4 style="color: #7000ff; margin-top: 1.5rem; margin-bottom: 0.5rem;">🛡️ Buyer Protection:</h4>
+            <p style="color: #ccc;">
+                ✓ Secure Escrow Payment<br>
+                ✓ 7-Day Money Back Guarantee<br>
+                ✓ Verified Seller with 4.8★ rating<br>
+                ✓ Free Returns if Not As Described
+            </p>
+        </div>
+    </div>
+
+    <!-- WIN ANIMATION TEMPLATE -->
+    <div id="winTemplate" style="display: none;">
+        <div style="background: white; padding: 3rem; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+            <h2 style="color: #00ff88; text-align: center; font-size: 2.5rem; margin-bottom: 1rem;">🎉 YOU WON!</h2>
+            <p style="color: #333; text-align: center; font-size: 1.2rem;">Congratulations! You're the highest bidder.</p>
+        </div>
+    </div>
+
+    <script>
+        // Countdown Timer
+        function updateCountdown() {
+            const endTime = new Date(Date.now() + 2.75 * 60 * 60 * 1000); // 2h 45m
+            
+            setInterval(() => {
+                const now = new Date();
+                const diff = endTime - now;
+                
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                
+                document.getElementById('countdown').textContent = 
+                    `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                
+                // Check for war mode (last 30 seconds)
+                if (diff < 30 * 1000) {
+                    document.getElementById('timerContainer').classList.add('auction-war-mode');
+                }
+            }, 1000);
+        }
+
+        // Place Bid
+        function placeBid() {
+            const input = document.getElementById('bidAmount');
+            const amount = parseFloat(input.value);
+            const currentBid = 65000; // Get from API in production
+            
+            // Frontend validation
+            if (!amount || isNaN(amount)) {
+                alert('⚠️ Please enter a valid bid amount');
+                return;
+            }
+            
+            if (amount <= 0) {
+                alert('⚠️ Bid amount must be greater than ₹0');
+                return;
+            }
+            
+            if (amount < 100) {
+                alert('⚠️ Minimum bid amount is ₹100');
+                return;
+            }
+            
+            if (amount <= currentBid) {
+                alert(`⚠️ Bid must be higher than current bid of ₹${currentBid.toLocaleString('en-IN')}`);
+                return;
+            }
+            
+            if (amount < currentBid + 100) {
+                alert(`⚠️ Minimum increment is ₹100. Your bid must be at least ₹${(currentBid + 100).toLocaleString('en-IN')}`);
+                return;
+            }
+            
+            if (amount > 100000000) {
+                alert('⚠️ Maximum bid limit is ₹10,00,00,000');
+                return;
+            }
+            
+            // Show success message
+            alert(`✅ Bid of ₹${amount.toLocaleString('en-IN')} placed successfully!`);
+            
+            // Update display
+            document.getElementById('currentBid').textContent = '₹' + amount.toLocaleString('en-IN');
+            document.getElementById('bidInfo').textContent = `Minimum bid: ₹${(amount + 100).toLocaleString('en-IN')} (₹100 increment required)`;
+            
+            // Clear input
+            input.value = '';
+            
+            // Show win animation
+            showWinAnimation();
+        }
+
+        // Win Animation
+        function showWinAnimation() {
+            const container = document.body;
+            
+            // Create confetti
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                confetti.style.background = Math.random() > 0.5 ? '#00ff88' : '#7000ff';
+                container.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 3000);
+            }
+            
+            // Show win message
+            const winDiv = document.getElementById('winTemplate').cloneNode(true);
+            winDiv.id = '';
+            winDiv.style.display = 'block';
+            winDiv.className = 'win-animation';
+            container.appendChild(winDiv);
+            
+            // Play success sound
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+            
+            setTimeout(() => winDiv.remove(), 3000);
+        }
+
+        // Trust Badges
+        function loadTrustBadges() {
+            const badges = [
+                { name: 'Verified Seller', icon: '✓', color: '#00ff88' },
+                { name: 'High Success Rate', icon: '⭐', color: '#ffff00' },
+                { name: 'Low Dispute Rate', icon: '🛡️', color: '#00ff88' }
+            ];
+            
+            const container = document.getElementById('badgesContainer');
+            badges.forEach(badge => {
+                const badgeEl = document.createElement('div');
+                badgeEl.className = 'badge';
+                badgeEl.innerHTML = `${badge.icon} ${badge.name}`;
+                container.appendChild(badgeEl);
+            });
+        }
+
+        // Initialize
+        updateCountdown();
+        loadTrustBadges();
+    </script>
+</body>
+</html>
